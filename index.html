@@ -593,6 +593,7 @@ const PRESETS = [
         ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(opt.handle, w / 2, h - pad * 0.4);
       }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
 
@@ -846,6 +847,7 @@ const PRESETS = [
         ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
         ctx.fillText('— ' + opt.name, w - pad, h - pad);
       }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
   {
@@ -928,6 +930,7 @@ const PRESETS = [
         ctx.textAlign = 'right'; ctx.textBaseline = 'top';
         ctx.fillText(opt.handle, textX + textMaxW, lineY2 + 6);
       }
+      drawMeta(ctx, w, h, margin, v.sub, opt);
     }
   },
   {
@@ -1096,6 +1099,7 @@ const PRESETS = [
         ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(opt.handle, w / 2, h - inner - w * 0.01);
       }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
   {
@@ -1176,6 +1180,7 @@ const PRESETS = [
         ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
         ctx.fillText(opt.handle, w - pad, h - pad);
       }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
   {
@@ -1216,6 +1221,7 @@ const PRESETS = [
         ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
         ctx.fillText(opt.handle + ' _', w - pad, h - pad);
       }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
   {
@@ -1260,6 +1266,7 @@ const PRESETS = [
         ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
         ctx.fillText('— ' + opt.handle, margin + nw - innerPad, margin + nh - innerPad * 0.6);
       }
+      drawMeta(ctx, w, h, margin, v.sub, opt);
     }
   },
   {
@@ -1334,6 +1341,7 @@ const PRESETS = [
         ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(opt.handle, w / 2, h - pad + w * 0.04);
       }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
 ];
@@ -1528,13 +1536,17 @@ function drawMeta(ctx, w, h, pad, color, opt) {
     ctx.fillText(ds, pad, footerY);
   }
   {
-    const sz = Math.round(w * 0.016);
+    // Watermark — always visible on every card
+    const sz = Math.round(w * 0.018);
     const brandX = w - pad;
-    ctx.fillStyle = color;
-    ctx.font = `500 ${sz}px ${FONT.mono}`;
+    // Extract base color without any alpha suffix, then apply consistent opacity
+    let baseColor = color.replace(/[0-9a-f]{2}$/i, '').replace(/[0-9a-f]{2}$/i, '');
+    if (baseColor.length < 4) baseColor = color.slice(0, 7);
+    if (baseColor.length === 4) baseColor = '#' + baseColor[1]+baseColor[1] + baseColor[2]+baseColor[2] + baseColor[3]+baseColor[3];
+    ctx.fillStyle = baseColor.slice(0, 7) + 'cc';
+    ctx.font = `600 ${sz}px ${FONT.mono}`;
     ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-    const txt = 'TwitScan';
-    ctx.fillText(txt, brandX, footerY);
+    ctx.fillText('twitscan.vercel.app', brandX, footerY);
   }
 }
 
@@ -2018,7 +2030,7 @@ function typeIntro() {
   const text = DEFAULT_TEXT;
   $text.value = '';
   let idx = 0;
-  const speed = 55;
+  const speed = 28;
   function typeNext() {
     if (idx >= text.length) return;
     $text.value += text[idx];
