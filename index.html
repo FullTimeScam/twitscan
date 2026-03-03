@@ -10,10 +10,7 @@
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;500;600;700;900&family=Gothic+A1:wght@400;500;700;900&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* ═══════════════════════════════════════════════
-   DESIGN: Editorial / Refined Minimalism
-   PALETTE: Warm paper tones + burnt orange accent
-   ═══════════════════════════════════════════════ */
+
 :root {
   --bg: #F4F1EC;
   --surface: #FFFFFF;
@@ -46,7 +43,6 @@ body::after{
 }
 .app{position:relative;z-index:1;}
 
-/* ── Header ── */
 .header{
   text-align:center;padding:44px 20px 32px;
   animation:fadeIn 0.6s ease both;
@@ -79,7 +75,6 @@ body::after{
 }
 .header p{font-size:14.5px;color:var(--text-dim);max-width:400px;margin:0 auto;line-height:1.6;}
 
-/* ── Main Layout ── */
 .workspace{
   max-width:1180px;margin:0 auto;padding:0 20px 80px;
   display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start;
@@ -88,7 +83,6 @@ body::after{
   .workspace{grid-template-columns:1fr;max-width:600px;}
 }
 
-/* ── Panel ── */
 .panel{
   background:var(--surface);border:1px solid var(--border);
   border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
@@ -100,7 +94,6 @@ body::after{
 }
 .panel-body{padding:20px;}
 
-/* ── Form ── */
 .field{margin-bottom:18px;}
 .field:last-child{margin-bottom:0;}
 .field>label{
@@ -131,7 +124,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 }
 .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 
-/* ── Chips ── */
 .chip-group{display:flex;gap:6px;flex-wrap:wrap;}
 .chip{
   padding:7px 13px;border-radius:8px;
@@ -143,7 +135,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 .chip:hover{border-color:var(--accent);color:var(--text);}
 .chip.active{background:var(--text);color:#fff;border-color:var(--text);}
 
-/* ── Toggle ── */
 .toggle-row{display:flex;align-items:center;justify-content:space-between;}
 .toggle-label{font-size:13px;color:var(--text);}
 .toggle{
@@ -160,7 +151,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 }
 .toggle.on::after{transform:translateX(18px);}
 
-/* ── Preview Grid ── */
 .preview-grid{
   display:grid;grid-template-columns:1fr 1fr;gap:14px;
 }
@@ -191,7 +181,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
   letter-spacing:0.5px;
 }
 
-/* ── Modal ── */
 .modal-overlay{
   position:fixed;inset:0;background:rgba(0,0,0,0.55);
   z-index:1000;display:none;align-items:center;justify-content:center;
@@ -246,7 +235,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 .btn-secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);}
 .btn-secondary:hover{border-color:var(--text);}
 
-/* ── Size slider ── */
 .size-row{display:flex;align-items:center;gap:10px;}
 .size-row input[type="range"]{
   flex:1;-webkit-appearance:none;height:3px;
@@ -261,7 +249,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
   color:var(--text-dim);min-width:24px;text-align:right;
 }
 
-/* ── Score Panel (prominent) ── */
 .score-panel{
   background:var(--surface);border:1px solid var(--border);
   border-radius:var(--radius);overflow:hidden;
@@ -300,7 +287,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 .score-grade.mid{background:#FFF8E1;color:#F57F17;}
 .score-grade.low{background:#FFEBEE;color:#C62828;}
 
-/* 6 metric bars */
 .score-bars{display:flex;flex-direction:column;gap:6px;}
 .sb-row{display:flex;align-items:center;gap:8px;}
 .sb-name{
@@ -314,7 +300,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
   width:28px;text-align:right;flex-shrink:0;
 }
 
-/* Tips */
 .score-tips-area{
   padding:0 20px 14px;
   display:flex;flex-wrap:wrap;gap:6px;
@@ -330,7 +315,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 .stip.has-detail{cursor:pointer;}
 .stip.has-detail::after{content:' ⓘ';font-size:9px;opacity:0.5;}
 
-/* Global tooltip popover */
 .tip-popover{
   position:fixed;
   background:var(--text);color:#fff;
@@ -350,7 +334,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 }
 .tip-popover .pop-close:hover{opacity:1;}
 
-/* Algo note */
 .score-algo-note{
   padding:10px 20px 14px;border-top:1px solid var(--border-light);
   font-size:11px;color:var(--text-muted);line-height:1.6;
@@ -364,7 +347,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
   .score-ring-area{margin:0 auto;}
 }
 
-/* ── Attach Options (in content panel) ── */
 .attach-opts{
   display:flex;gap:6px;flex-wrap:wrap;
 }
@@ -378,7 +360,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 .a-opt:hover{border-color:var(--accent);color:var(--text);}
 .a-opt.active{background:var(--accent);border-color:var(--accent);color:#fff;}
 
-/* ── Card Section Header ── */
 .card-section-header{
   margin-bottom:16px;padding:0 2px;
 }
@@ -393,7 +374,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
   font-size:12px;color:var(--text-muted);
 }
 
-/* ── Animations ── */
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cardPop{
@@ -408,13 +388,11 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
   animation:cardPop 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
 }
 
-/* ── Confetti Canvas ── */
 #confettiCanvas{
   position:fixed;inset:0;z-index:3000;pointer-events:none;
   display:none;
 }
 
-/* ── Toast ── */
 .toast{
   position:fixed;bottom:28px;left:50%;
   transform:translateX(-50%) translateY(70px);
@@ -443,7 +421,7 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
   </div>
 
   <div class="workspace">
-    <!-- ═══ Left: Input Panel ═══ -->
+    
     <div>
       <div class="panel" style="margin-bottom:16px;">
         <div class="panel-head">내용</div>
@@ -497,9 +475,9 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
       </div>
     </div>
 
-    <!-- ═══ Right: Score + Preview Grid ═══ -->
+    
     <div>
-      <!-- Score Panel -->
+      
       <div class="score-panel" id="scoreBar" style="display:none;">
         <div class="score-hero">
           <div class="score-ring-area">
@@ -533,7 +511,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 
 </div>
 
-<!-- Modal -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <div class="modal-top">
@@ -568,9 +545,6 @@ textarea::placeholder,input::placeholder{color:var(--text-muted);}
 
 <div class="tip-popover" id="tipPopover"><button class="pop-close" id="popClose">✕</button><span id="popText"></span></div>
 <script>
-// ══════════════════════════════════════════════════
-// 1. FONT CONFIGURATION
-// ══════════════════════════════════════════════════
 const FONT = {
   sans: '"IBM Plex Sans KR", "Noto Sans KR", sans-serif',
   sansAlt: '"Gothic A1", "Noto Sans KR", sans-serif',
@@ -580,11 +554,7 @@ const FONT = {
   noto: '"Noto Sans KR", sans-serif',
 };
 
-// ══════════════════════════════════════════════════
-// 2. PRESET DEFINITIONS
-// ══════════════════════════════════════════════════
 const PRESETS = [
-  // ── 0: Neon Glow ──
   {
     name: '네온 글로우',
     variants: [
@@ -599,27 +569,20 @@ const PRESETS = [
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
       const pad = w * 0.10;
-      // glow orb
       const grd = ctx.createRadialGradient(w*0.5, h*0.45, 0, w*0.5, h*0.45, w*0.4);
       grd.addColorStop(0, v.glow); grd.addColorStop(1, 'transparent');
       ctx.fillStyle = grd; ctx.fillRect(0,0,w,h);
-      // text with glow
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0, 1.05);
       const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.45, this.font, this.fontWeight);
       const textY = (h - totalH) / 2 - autoSize * 0.1;
-      // shadow glow pass
       ctx.shadowColor = v.accent;
       ctx.shadowBlur = w * 0.04;
       drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.45, this.font, this.fontWeight, v.text, v.accent, 'center');
       ctx.shadowBlur = 0;
-      // corner accents
       const cs = w * 0.04;
       ctx.strokeStyle = v.accent + '33'; ctx.lineWidth = 1.5;
-      // top-left
       ctx.beginPath(); ctx.moveTo(pad, pad + cs); ctx.lineTo(pad, pad); ctx.lineTo(pad + cs, pad); ctx.stroke();
-      // bottom-right
       ctx.beginPath(); ctx.moveTo(w-pad, h-pad-cs); ctx.lineTo(w-pad, h-pad); ctx.lineTo(w-pad-cs, h-pad); ctx.stroke();
-      // ornament
       ctx.fillStyle = v.sub;
       ctx.font = `400 ${Math.round(w * 0.025)}px ${FONT.sans}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
@@ -633,7 +596,6 @@ const PRESETS = [
     }
   },
 
-  // ── 1: Code / Dev ──
   {
     name: '코드 / 개발',
     variants: [
@@ -649,23 +611,19 @@ const PRESETS = [
       fillBg(ctx, w, h, v.bg);
       const pad = w * 0.08;
       const innerPad = w * 0.05;
-      // terminal dots
       const dotY = pad + innerPad;
       const dotR = w * 0.008;
       ctx.fillStyle = '#FF5F56'; ctx.beginPath(); ctx.arc(pad + innerPad, dotY, dotR, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#FFBD2E'; ctx.beginPath(); ctx.arc(pad + innerPad + dotR*3.5, dotY, dotR, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#27C93F'; ctx.beginPath(); ctx.arc(pad + innerPad + dotR*7, dotY, dotR, 0, Math.PI*2); ctx.fill();
-      // line numbers area
       const lineNumW = w * 0.07;
       const codeY = pad + innerPad + w * 0.04;
       const lineNumSize = Math.round(w * 0.020);
-      // text area
       const textX = pad + lineNumW + w * 0.03;
       const textMaxW = w - textX - pad - innerPad;
       const textMaxH = h - codeY - pad * 2;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, textMaxH, opt.sizeAdj || 0);
       const textLineH = autoSize * 1.65;
-      // draw line numbers aligned to text lines
       const lines = wrapSegments(ctx, segs, textMaxW, autoSize, textLineH, this.font, this.fontWeight);
       ctx.fillStyle = v.sub + '44';
       ctx.font = `400 ${lineNumSize}px ${FONT.mono}`;
@@ -673,9 +631,7 @@ const PRESETS = [
       for (let i = 0; i < lines.length; i++) {
         ctx.fillText(String(i + 1).padStart(2,' '), pad + lineNumW, codeY + i * textLineH + (autoSize - lineNumSize) * 0.4);
       }
-      // draw text
       drawSegments(ctx, segs, textX, codeY, textMaxW, autoSize, textLineH, this.font, this.fontWeight, v.text, v.accent, 'left');
-      // cursor
       ctx.fillStyle = v.accent + '66';
       ctx.font = `400 ${Math.round(w * 0.022)}px ${FONT.mono}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
@@ -689,7 +645,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub + '88', opt);
     }
   },
-  // ── 2: Minimal White ──
   {
     name: '미니멀 화이트',
     variants: [
@@ -705,17 +660,13 @@ const PRESETS = [
       fillBg(ctx, w, h, v.bg);
       addNoise(ctx, w, h, 0.012);
       const pad = w * 0.10;
-      // top line
       ctx.fillStyle = v.sub + '55';
       ctx.fillRect(pad, pad, w * 0.12, 1.5);
-      // text
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0);
       const textY = pad + 30;
       drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.7, this.font, this.fontWeight, v.text, v.accent, 'left');
-      // bottom dot
       ctx.fillStyle = v.accent;
       ctx.beginPath(); ctx.arc(w - pad, h - pad, 3.5, 0, Math.PI * 2); ctx.fill();
-      // handle
       if (opt.handle) {
         ctx.fillStyle = v.sub;
         ctx.font = `400 ${Math.round(w * 0.024)}px ${FONT.sans}`;
@@ -725,7 +676,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
-  // ── 3: Impact Dark ──
   {
     name: '임팩트 다크',
     variants: [
@@ -739,15 +689,12 @@ const PRESETS = [
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
-      // accent bar
       const pad = w * 0.09;
       ctx.fillStyle = v.accent;
       roundRect(ctx, pad, pad, 4, h * 0.25, 2); ctx.fill();
-      // text – push it big
       const textPad = pad + 20;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - textPad - pad, h * 0.60, opt.sizeAdj || 0, 1.1);
       drawSegments(ctx, segs, textPad, pad + 8, w - textPad - pad, autoSize, autoSize * 1.35, this.font, this.fontWeight, v.text, v.accent, 'left');
-      // handle bottom
       if (opt.handle) {
         ctx.fillStyle = v.sub;
         ctx.font = `500 ${Math.round(w * 0.026)}px ${FONT.sans}`;
@@ -757,7 +704,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
-  // ── 4: Editorial ──
   {
     name: '에디토리얼',
     variants: [
@@ -774,24 +720,19 @@ const PRESETS = [
       addNoise(ctx, w, h, 0.015);
       const pad = w * 0.10;
       const padL = w * 0.14;
-      // label
       ctx.fillStyle = v.label;
       ctx.font = `600 ${Math.round(w * 0.022)}px ${FONT.mono}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText('INSIGHT', padL, pad);
-      // line
       ctx.fillStyle = v.sub + '44';
       ctx.fillRect(padL, pad + Math.round(w * 0.038), w - padL - pad, 1);
-      // number
       ctx.fillStyle = v.accent + '18';
       ctx.font = `900 ${Math.round(w * 0.22)}px ${FONT.noto}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText('01', pad * 0.3, pad * 0.5);
-      // text
       const textY = pad + Math.round(w * 0.06);
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - padL - pad, h * 0.52, opt.sizeAdj || 0);
       drawSegments(ctx, segs, padL, textY, w - padL - pad, autoSize, autoSize * 1.7, this.font, this.fontWeight, v.text, v.accent, 'left', 'underline');
-      // bottom line + handle
       ctx.fillStyle = v.sub + '44';
       ctx.fillRect(padL, h - pad - Math.round(w * 0.05), w - padL - pad, 1);
       if (opt.handle) {
@@ -803,7 +744,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
-  // ── 5: Emotional Gradient ──
   {
     name: '감성 그라데이션',
     variants: [
@@ -818,22 +758,18 @@ const PRESETS = [
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
-      // glow
       const grd = ctx.createRadialGradient(w*0.5, h*0.4, 0, w*0.5, h*0.4, w*0.5);
       grd.addColorStop(0, v.accent + '10'); grd.addColorStop(1, 'transparent');
       ctx.fillStyle = grd; ctx.fillRect(0,0,w,h);
       const pad = w * 0.12;
-      // top ornament
       ctx.fillStyle = v.sub + '66';
       ctx.font = `400 ${Math.round(w * 0.03)}px ${FONT.serif}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       ctx.fillText('✦', w / 2, pad * 0.7);
-      // text
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.50, opt.sizeAdj || 0);
       const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.8, this.font, this.fontWeight);
       const textY = (h - totalH) / 2 - autoSize * 0.2;
       drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.8, this.font, this.fontWeight, v.text, v.accent, 'center');
-      // bottom handle
       if (opt.handle) {
         ctx.fillStyle = v.sub;
         ctx.font = `400 ${Math.round(w * 0.025)}px ${FONT.sans}`;
@@ -843,7 +779,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub + '88', opt);
     }
   },
-  // ── 6: Bold Color ──
   {
     name: '볼드 컬러',
     variants: [
@@ -873,7 +808,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
-  // ── 7: Typewriter ──
   {
     name: '타이프라이터',
     variants: [
@@ -890,27 +824,22 @@ const PRESETS = [
       const pad = w * 0.10;
       const padL = w * 0.16;
       const lineH = w * 0.055;
-      // ruled lines
       ctx.strokeStyle = v.lines;
       ctx.lineWidth = 0.8;
       for (let y = pad; y < h - pad * 0.5; y += lineH) {
         ctx.beginPath(); ctx.moveTo(pad * 0.8, y); ctx.lineTo(w - pad * 0.8, y); ctx.stroke();
       }
-      // red margin line
       ctx.strokeStyle = v.accent + '33';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL - 6, pad * 0.5); ctx.lineTo(padL - 6, h - pad * 0.5); ctx.stroke();
-      // date stamp
       const now = new Date();
       ctx.fillStyle = v.sub;
       ctx.font = `400 ${Math.round(w * 0.022)}px ${FONT.mono}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText(now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0'), padL, pad + 4);
-      // text
       const textY = pad + w * 0.05;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - padL - pad, h * 0.58, opt.sizeAdj || 0);
       drawSegments(ctx, segs, padL, textY, w - padL - pad, autoSize, autoSize * 1.72, this.font, this.fontWeight, v.text, v.accent, 'left', 'underline');
-      // em dash + name
       if (opt.name) {
         ctx.fillStyle = v.sub;
         ctx.font = `400 ${Math.round(w * 0.024)}px ${FONT.sans}`;
@@ -919,7 +848,6 @@ const PRESETS = [
       }
     }
   },
-  // ── 8: Brutalist ──
   {
     name: '브루탈리스트',
     variants: [
@@ -934,22 +862,18 @@ const PRESETS = [
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
       const pad = w * 0.07;
-      // thick border
       ctx.strokeStyle = v.border;
       ctx.lineWidth = w * 0.008;
       ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
-      // diagonal accent line
       ctx.strokeStyle = v.accent;
       ctx.lineWidth = w * 0.004;
       ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad + w * 0.15, pad); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, pad + h * 0.15); ctx.stroke();
-      // text
       const textPad = pad * 2.2;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - textPad * 2, h * 0.55, opt.sizeAdj || 0, 1.05);
       const totalH = getTextHeight(ctx, segs, w - textPad * 2, autoSize, autoSize * 1.4, this.font, this.fontWeight);
       const textY = (h - totalH) / 2;
       drawSegments(ctx, segs, textPad, textY, w - textPad * 2, autoSize, autoSize * 1.4, this.font, this.fontWeight, v.text, v.accent, 'left');
-      // handle
       if (opt.handle) {
         ctx.fillStyle = v.sub;
         ctx.font = '500 ' + Math.round(w * 0.022) + 'px ' + FONT.mono;
@@ -959,7 +883,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad * 2, v.sub, opt);
     }
   },
-  // ── 9: Polaroid ──
   {
     name: '폴라로이드',
     variants: [
@@ -973,7 +896,6 @@ const PRESETS = [
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
-      // card shadow + white card
       const margin = w * 0.08;
       const cardX = margin, cardY = margin * 0.7;
       const cardW = w - margin * 2, cardH = h - margin * 1.4;
@@ -983,11 +905,9 @@ const PRESETS = [
       ctx.fillStyle = v.card;
       ctx.fillRect(cardX, cardY, cardW, cardH);
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-      // inner padding
       const innerPad = cardW * 0.10;
       const textX = cardX + innerPad;
       const textMaxW = cardW - innerPad * 2;
-      // tape accent at top
       ctx.save();
       ctx.globalAlpha = 0.35;
       ctx.fillStyle = v.accent;
@@ -995,11 +915,9 @@ const PRESETS = [
       ctx.rotate(-0.04);
       ctx.fillRect(-w * 0.08, 0, w * 0.16, w * 0.025);
       ctx.restore();
-      // text
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, cardH * 0.55, opt.sizeAdj || 0);
       const textY = cardY + cardH * 0.15;
       drawSegments(ctx, segs, textX, textY, textMaxW, autoSize, autoSize * 1.75, this.font, this.fontWeight, v.text, v.accent, 'left');
-      // bottom signature line
       ctx.strokeStyle = v.sub + '44';
       ctx.lineWidth = 1;
       const lineY2 = cardY + cardH - innerPad * 1.5;
@@ -1012,7 +930,6 @@ const PRESETS = [
       }
     }
   },
-  // ── 10: Gradient Mesh ──
   {
     name: '그라디언트 메시',
     variants: [
@@ -1025,11 +942,9 @@ const PRESETS = [
     align: 'center',
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
-      // multi-stop gradient
       const grd = ctx.createLinearGradient(0, 0, w, h);
       grd.addColorStop(0, v.bg[0]); grd.addColorStop(0.5, v.bg[1]); grd.addColorStop(1, v.bg3);
       ctx.fillStyle = grd; ctx.fillRect(0, 0, w, h);
-      // radial overlay for mesh feel
       const r1 = ctx.createRadialGradient(w * 0.2, h * 0.3, 0, w * 0.2, h * 0.3, w * 0.5);
       r1.addColorStop(0, (v.bg3||v.bg[1]) + '44'); r1.addColorStop(1, 'transparent');
       ctx.fillStyle = r1; ctx.fillRect(0, 0, w, h);
@@ -1041,7 +956,6 @@ const PRESETS = [
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0, 1.05);
       const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.45, this.font, this.fontWeight);
       const textY = (h - totalH) / 2;
-      // slight text shadow for readability
       ctx.shadowColor = 'rgba(0,0,0,0.25)';
       ctx.shadowBlur = w * 0.02;
       drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.45, this.font, this.fontWeight, v.text, v.accent, 'center');
@@ -1055,7 +969,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
-  // ── 11: Paper Cutout ──
   {
     name: '종이 질감',
     variants: [
@@ -1071,7 +984,6 @@ const PRESETS = [
       fillBg(ctx, w, h, v.bg);
       addNoise(ctx, w, h, 0.035);
       const pad = w * 0.10;
-      // horizontal ruled lines
       ctx.strokeStyle = v.stripe;
       ctx.lineWidth = 1;
       const ruledStart = pad * 1.5;
@@ -1079,11 +991,9 @@ const PRESETS = [
       for (let ly = ruledStart; ly < h - pad; ly += ruledGap) {
         ctx.beginPath(); ctx.moveTo(pad, ly); ctx.lineTo(w - pad, ly); ctx.stroke();
       }
-      // left margin line
       ctx.strokeStyle = v.accent + '44';
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(pad * 1.6, pad); ctx.lineTo(pad * 1.6, h - pad); ctx.stroke();
-      // text
       const textX = pad * 1.8;
       const textMaxW = w - textX - pad;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, h * 0.55, opt.sizeAdj || 0);
@@ -1098,7 +1008,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub + '88', opt);
     }
   },
-  // ── 12: Glassmorphism ──
   {
     name: '글래스모피즘',
     variants: [
@@ -1111,30 +1020,25 @@ const PRESETS = [
     align: 'center',
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
-      // base gradient
       const grd = ctx.createLinearGradient(0, 0, w, h);
       grd.addColorStop(0, v.bg[0]); grd.addColorStop(1, v.bg[1]);
       ctx.fillStyle = grd; ctx.fillRect(0, 0, w, h);
-      // floating blobs
       const blob1 = ctx.createRadialGradient(w * 0.3, h * 0.3, 0, w * 0.3, h * 0.3, w * 0.3);
       blob1.addColorStop(0, v.accent + '22'); blob1.addColorStop(1, 'transparent');
       ctx.fillStyle = blob1; ctx.fillRect(0, 0, w, h);
       const blob2 = ctx.createRadialGradient(w * 0.7, h * 0.7, 0, w * 0.7, h * 0.7, w * 0.25);
       blob2.addColorStop(0, v.bg[0] + '33'); blob2.addColorStop(1, 'transparent');
       ctx.fillStyle = blob2; ctx.fillRect(0, 0, w, h);
-      // glass card
       const margin = w * 0.08;
       const cardX = margin, cardY = margin;
       const cardW = w - margin * 2, cardH = h - margin * 2;
       ctx.fillStyle = v.glass;
       roundRect(ctx, cardX, cardY, cardW, cardH, w * 0.025);
       ctx.fill();
-      // border
       ctx.strokeStyle = v.border;
       ctx.lineWidth = 1;
       roundRect(ctx, cardX, cardY, cardW, cardH, w * 0.025);
       ctx.stroke();
-      // text
       const pad = margin * 2;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0);
       const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.55, this.font, this.fontWeight);
@@ -1149,7 +1053,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, margin * 1.5, v.sub, opt);
     }
   },
-  // ── 13: Stamp / Seal ──
   {
     name: '우표 스탬프',
     variants: [
@@ -1165,34 +1068,28 @@ const PRESETS = [
       fillBg(ctx, w, h, v.bg);
       addNoise(ctx, w, h, 0.02);
       const pad = w * 0.10;
-      // stamp perforated border (dashed)
       ctx.setLineDash([w * 0.012, w * 0.008]);
       ctx.strokeStyle = v.border;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
       ctx.setLineDash([]);
-      // inner border
       const inner = pad * 1.3;
       ctx.strokeStyle = v.border + '66';
       ctx.lineWidth = 0.8;
       ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
-      // top label
       ctx.fillStyle = v.accent;
       ctx.font = '700 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       ctx.fillText('TWITSCAN', w / 2, inner + w * 0.015);
-      // separator
       ctx.strokeStyle = v.accent + '44';
       ctx.lineWidth = 0.8;
       const sepY = inner + w * 0.045;
       ctx.beginPath(); ctx.moveTo(inner + w * 0.05, sepY); ctx.lineTo(w - inner - w * 0.05, sepY); ctx.stroke();
-      // text
       const textPad = inner + w * 0.03;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - textPad * 2, h * 0.45, opt.sizeAdj || 0);
       const totalH = getTextHeight(ctx, segs, w - textPad * 2, autoSize, autoSize * 1.65, this.font, this.fontWeight);
       const textY = (h - totalH) / 2 + w * 0.01;
       drawSegments(ctx, segs, textPad, textY, w - textPad * 2, autoSize, autoSize * 1.65, this.font, this.fontWeight, v.text, v.accent, 'center');
-      // bottom handle
       if (opt.handle) {
         ctx.fillStyle = v.sub;
         ctx.font = '400 ' + Math.round(w * 0.020) + 'px ' + FONT.serif;
@@ -1201,7 +1098,6 @@ const PRESETS = [
       }
     }
   },
-  // ── 14: Magazine Cover ──
   {
     name: '매거진 커버',
     variants: [
@@ -1216,22 +1112,17 @@ const PRESETS = [
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
       const pad = w * 0.08;
-      // top thick accent bar
       ctx.fillStyle = v.line;
       ctx.fillRect(pad, pad, w * 0.25, w * 0.008);
-      // small category label
       ctx.fillStyle = v.accent;
       ctx.font = '700 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText('INSIGHT', pad, pad + w * 0.02);
-      // text
       const textY = pad + w * 0.06;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0, 1.1);
       drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.35, this.font, this.fontWeight, v.text, v.accent, 'left');
-      // bottom bar
       ctx.fillStyle = v.line;
       ctx.fillRect(pad, h - pad - w * 0.008, w - pad * 2, w * 0.008);
-      // handle below bar
       if (opt.handle) {
         ctx.fillStyle = v.sub;
         ctx.font = '400 ' + Math.round(w * 0.020) + 'px ' + FONT.mono;
@@ -1241,7 +1132,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
-  // ── 15: Blueprint ──
   {
     name: '블루프린트',
     variants: [
@@ -1255,7 +1145,6 @@ const PRESETS = [
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
-      // grid lines
       ctx.strokeStyle = v.grid;
       ctx.lineWidth = 0.5;
       const gridSize = w * 0.035;
@@ -1266,7 +1155,6 @@ const PRESETS = [
         ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
       }
       const pad = w * 0.09;
-      // crosshair marks at corners
       const cm = w * 0.025;
       ctx.strokeStyle = v.accent + '55';
       ctx.lineWidth = 1;
@@ -1274,12 +1162,10 @@ const PRESETS = [
         ctx.beginPath(); ctx.moveTo(cx-cm,cy); ctx.lineTo(cx+cm,cy); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(cx,cy-cm); ctx.lineTo(cx,cy+cm); ctx.stroke();
       });
-      // label
       ctx.fillStyle = v.accent + '88';
       ctx.font = '400 ' + Math.round(w * 0.016) + 'px ' + FONT.mono;
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText('DRAFT // TWITSCAN', pad, pad + w * 0.008);
-      // text
       const textY = pad + w * 0.04;
       const textMaxW = w - pad * 2;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, h * 0.55, opt.sizeAdj || 0);
@@ -1292,7 +1178,6 @@ const PRESETS = [
       }
     }
   },
-  // ── 16: Retro CRT ──
   {
     name: '레트로 CRT',
     variants: [
@@ -1306,22 +1191,18 @@ const PRESETS = [
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
-      // scanlines
       ctx.fillStyle = v.scanline;
       for (let sy = 0; sy < h; sy += 3) {
         ctx.fillRect(0, sy, w, 1);
       }
-      // CRT vignette
       const vig = ctx.createRadialGradient(w*0.5, h*0.5, w*0.2, w*0.5, h*0.5, w*0.7);
       vig.addColorStop(0, 'transparent'); vig.addColorStop(1, 'rgba(0,0,0,0.5)');
       ctx.fillStyle = vig; ctx.fillRect(0,0,w,h);
       const pad = w * 0.09;
-      // prompt
       ctx.fillStyle = v.sub;
       ctx.font = '400 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillText('> SYSTEM READY', pad, pad);
-      // text with glow
       const textY = pad + w * 0.045;
       const textMaxW = w - pad * 2;
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, h * 0.55, opt.sizeAdj || 0);
@@ -1329,7 +1210,6 @@ const PRESETS = [
       ctx.shadowBlur = w * 0.015;
       drawSegments(ctx, segs, pad, textY, textMaxW, autoSize, autoSize * 1.6, this.font, this.fontWeight, v.text, v.accent, 'left');
       ctx.shadowBlur = 0;
-      // cursor blink
       if (opt.handle) {
         ctx.fillStyle = v.sub;
         ctx.font = '400 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
@@ -1338,7 +1218,6 @@ const PRESETS = [
       }
     }
   },
-  // ── 17: Sticky Note ──
   {
     name: '포스트잇',
     variants: [
@@ -1352,21 +1231,16 @@ const PRESETS = [
     align: 'left',
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
-      // background
       ctx.fillStyle = '#F0EDE5';
       ctx.fillRect(0, 0, w, h);
-      // sticky note with shadow
       const margin = w * 0.12;
       const nw = w - margin * 2, nh = h - margin * 2;
-      // shadow
       ctx.fillStyle = v.shadow;
       ctx.fillRect(margin + 4, margin + 6, nw, nh);
-      // note
       const grd = ctx.createLinearGradient(margin, margin, margin, margin + nh);
       grd.addColorStop(0, v.bg[0]); grd.addColorStop(1, v.bg[1]);
       ctx.fillStyle = grd;
       ctx.fillRect(margin, margin, nw, nh);
-      // slight fold at bottom-right
       ctx.fillStyle = 'rgba(0,0,0,0.05)';
       ctx.beginPath();
       ctx.moveTo(margin + nw - w*0.06, margin + nh);
@@ -1374,7 +1248,6 @@ const PRESETS = [
       ctx.lineTo(margin + nw, margin + nh);
       ctx.closePath();
       ctx.fill();
-      // text inside note
       const innerPad = w * 0.06;
       const textX = margin + innerPad;
       const textMaxW = nw - innerPad * 2;
@@ -1389,7 +1262,6 @@ const PRESETS = [
       }
     }
   },
-  // ── 18: Duotone ──
   {
     name: '듀오톤',
     variants: [
@@ -1402,7 +1274,6 @@ const PRESETS = [
     align: 'center',
     render(ctx, w, h, segs, opt) {
       const v = this.variants[opt.variant || 0];
-      // split background diagonally
       ctx.fillStyle = v.bg[0];
       ctx.fillRect(0, 0, w, h);
       ctx.beginPath();
@@ -1413,7 +1284,6 @@ const PRESETS = [
       ctx.closePath();
       ctx.fillStyle = v.bg[1];
       ctx.fill();
-      // blend zone
       const blendGrd = ctx.createLinearGradient(0, h*0.35, 0, h*0.55);
       blendGrd.addColorStop(0, v.bg[0] + '88'); blendGrd.addColorStop(1, 'transparent');
       ctx.fillStyle = blendGrd;
@@ -1436,7 +1306,6 @@ const PRESETS = [
       drawMeta(ctx, w, h, pad, v.sub, opt);
     }
   },
-  // ── 19: Minimal Line ──
   {
     name: '미니멀 라인',
     variants: [
@@ -1451,18 +1320,14 @@ const PRESETS = [
       const v = this.variants[opt.variant || 0];
       fillBg(ctx, w, h, v.bg);
       const pad = w * 0.12;
-      // top line
       ctx.strokeStyle = v.line;
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(w * 0.35, pad); ctx.lineTo(w * 0.65, pad); ctx.stroke();
-      // bottom line
       ctx.beginPath(); ctx.moveTo(w * 0.35, h - pad); ctx.lineTo(w * 0.65, h - pad); ctx.stroke();
-      // text centered
       const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0);
       const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.85, this.font, this.fontWeight);
       const textY = (h - totalH) / 2;
       drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.85, this.font, this.fontWeight, v.text, v.accent, 'center');
-      // handle
       if (opt.handle) {
         ctx.fillStyle = v.sub;
         ctx.font = '400 ' + Math.round(w * 0.020) + 'px ' + FONT.sans;
@@ -1472,9 +1337,7 @@ const PRESETS = [
     }
   },
 ];
-// ══════════════════════════════════════════════════
 
-// Parse **bold** markdown
 function parseSegments(text) {
   const segs = [];
   const re = /\*\*(.+?)\*\*/g;
@@ -1489,13 +1352,11 @@ function parseSegments(text) {
   return segs;
 }
 
-// Korean josa check
 const JOSA = new Set('은는이가을를의에도로와과만부터까지서고라며면서나든'.split(''));
 function isJosa(ch) { return JOSA.has(ch); }
 
-// Word-wrap with Korean awareness
 function wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight) {
-  const lines = []; // each line: [{text,bold}...]
+  const lines = [];
   let curLine = [];
   let curW = 0;
 
@@ -1504,7 +1365,6 @@ function wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight) 
     return ctx.measureText(text).width;
   }
 
-  // Flatten segments into characters with bold info, respecting \n
   const chars = [];
   for (const seg of segs) {
     for (const ch of [...seg.text]) {
@@ -1523,7 +1383,6 @@ function wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight) 
       curLine = [];
       curW = 0;
     }
-    // Merge into curLine
     let lastSeg = curLine[curLine.length - 1];
     for (const c of wordBuf) {
       if (lastSeg && lastSeg.bold === c.bold) {
@@ -1550,7 +1409,6 @@ function wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight) 
     const chW = measureSeg(ch, bold);
     if (ch === ' ') {
       flushWord();
-      // add space
       let lastSeg = curLine[curLine.length - 1];
       if (lastSeg && lastSeg.bold === bold) { lastSeg.text += ' '; }
       else { curLine.push({ text: ' ', bold }); }
@@ -1558,7 +1416,6 @@ function wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight) 
     } else {
       wordBuf.push({ ch, bold });
       wordW += chW;
-      // if single word exceeds line, force break
       if (wordW > maxW) {
         flushWord();
       }
@@ -1569,12 +1426,10 @@ function wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight) 
   return lines;
 }
 
-// Calculate auto font size
 function calcAutoSize(ctx, segs, fontFamily, fontWeight, maxW, maxH, sizeAdj, scale) {
   scale = scale || 1;
   const flatText = segs.map(s => s.text).join('');
   const charCount = [...flatText].length;
-  // Base size from shorter dimension to prevent overflow on wide aspect ratios
   const ref = Math.min(maxW, maxH * 1.2);
   let base;
   if (charCount <= 20) base = ref * 0.11 * scale;
@@ -1582,7 +1437,6 @@ function calcAutoSize(ctx, segs, fontFamily, fontWeight, maxW, maxH, sizeAdj, sc
   else if (charCount <= 100) base = ref * 0.055 * scale;
   else base = ref * 0.042 * scale;
   base = Math.max(14, Math.min(base + sizeAdj * 2, maxW * 0.12));
-  // Iteratively shrink to fit height
   for (let tries = 0; tries < 10; tries++) {
     const lineH = base * 1.65;
     const lines = wrapSegments(ctx, segs, maxW, base, lineH, fontFamily, fontWeight);
@@ -1598,14 +1452,12 @@ function getTextHeight(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight)
   return lines.length * lineH;
 }
 
-// Draw text segments
 function drawSegments(ctx, segs, x, y, maxW, fontSize, lineH, fontFamily, fontWeight, textColor, accentColor, align, emphStyle) {
   const lines = wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight);
   ctx.textBaseline = 'top';
-  ctx.textAlign = 'left'; // always draw left-aligned, we handle alignment via dx offset
+  ctx.textAlign = 'left';
   for (let li = 0; li < lines.length; li++) {
     const line = lines[li];
-    // measure total line width for alignment
     let totalW = 0;
     for (const seg of line) {
       ctx.font = `${seg.bold ? Math.min(fontWeight + 200, 900) : fontWeight} ${fontSize}px ${fontFamily}`;
@@ -1639,9 +1491,6 @@ function drawSegments(ctx, segs, x, y, maxW, fontSize, lineH, fontFamily, fontWe
   }
 }
 
-// ══════════════════════════════════════════════════
-// 4. CANVAS HELPERS
-// ══════════════════════════════════════════════════
 function fillBg(ctx, w, h, colors) {
   const grd = ctx.createLinearGradient(0, 0, w * 0.2, h);
   grd.addColorStop(0, colors[0]); grd.addColorStop(1, colors[1]);
@@ -1679,8 +1528,6 @@ function drawMeta(ctx, w, h, pad, color, opt) {
     ctx.fillText(ds, pad, footerY);
   }
   {
-    // Watermark always shown
-    // Diamond + brand as a refined signature
     const sz = Math.round(w * 0.016);
     const brandX = w - pad;
     ctx.fillStyle = color;
@@ -1691,9 +1538,6 @@ function drawMeta(ctx, w, h, pad, color, opt) {
   }
 }
 
-// ══════════════════════════════════════════════════
-// 5. APP STATE & UI
-// ══════════════════════════════════════════════════
 const ASPECTS = [
   { id: '16:9', w: 16, h: 9 },
   { id: '1:1', w: 1, h: 1 },
@@ -1704,7 +1548,6 @@ const state = {
   aspect: '16:9',
   showDate: true,
   watermark: true,
-  // modal
   activePreset: -1,
   variant: 0,
   sizeAdj: 6,
@@ -1712,7 +1555,6 @@ const state = {
 
 const DEFAULT_TEXT = '저는 **3년간** 트위터를 키우면서\n가장 후회하는 **실수 3가지**가 있습니다.\n1. 텍스트만 올린 것\n2. 답글에 반응 안 한 것\n3. 남의 글에 인용RT만 한 것\n지금 다시 시작한다면 완전히 다르게 할 거예요.\n여러분은 트위터 운영하면서 가장 큰 실수가 뭐였나요?\n#해시태그';
 
-// DOM
 const $text = document.getElementById('tweetText');
 const $name = document.getElementById('userName');
 const $handle = document.getElementById('userHandle');
@@ -1730,10 +1572,8 @@ const $copyBtn = document.getElementById('copyBtn');
 const $toast = document.getElementById('toast');
 const $aspectChips = document.getElementById('aspectChips');
 
-// Prefill
 $text.value = DEFAULT_TEXT;
 
-// Aspect chips
 ASPECTS.forEach(a => {
   const el = document.createElement('div');
   el.className = 'chip' + (a.id === state.aspect ? ' active' : '');
@@ -1747,14 +1587,12 @@ ASPECTS.forEach(a => {
   $aspectChips.appendChild(el);
 });
 
-// Toggles
 document.getElementById('dateToggle').onclick = function() {
   this.classList.toggle('on');
   state.showDate = this.classList.contains('on');
   renderAll();
 };
 
-// Text events
 $text.oninput = () => { updateCharCount(); renderAll(); updateScore(); };
 $name.oninput = renderAll;
 $handle.oninput = renderAll;
@@ -1764,9 +1602,6 @@ function updateCharCount() {
 }
 updateCharCount();
 
-// ══════════════════════════════════════════════════
-// 6. RENDERING
-// ══════════════════════════════════════════════════
 const BASE_W = 1080;
 const previewCanvases = [];
 
@@ -1828,21 +1663,15 @@ function renderAll() {
   PRESETS.forEach((_, i) => {
     const cvs = previewCanvases[i];
     if (!cvs) return;
-    // Preview at 0.5x for perf, truncated text
     renderPreset(cvs, i, 0.5, getOpt(0, 6), true);
-    // Set display size
     cvs.style.width = '100%';
     cvs.style.height = 'auto';
   });
-  // Also update modal if open
   if (state.activePreset >= 0 && $modal.classList.contains('show')) {
     renderModal();
   }
 }
 
-// ══════════════════════════════════════════════════
-// 7. MODAL
-// ══════════════════════════════════════════════════
 function openModal(idx) {
   state.activePreset = idx;
   state.variant = 0;
@@ -1851,7 +1680,6 @@ function openModal(idx) {
   $modalSizeVal.textContent = '±0';
   const preset = PRESETS[idx];
   $modalTitle.textContent = preset.name;
-  // variant chips
   $variantChips.innerHTML = '';
   preset.variants.forEach((v, vi) => {
     const el = document.createElement('div');
@@ -1902,16 +1730,12 @@ $modalFontSize.oninput = () => {
   renderModal();
 };
 
-// Toast
 function showToast(msg) {
   $toast.textContent = msg;
   $toast.classList.add('show');
   setTimeout(() => $toast.classList.remove('show'), 2000);
 }
 
-// ══════════════════════════════════════════════════
-// 8. CONFETTI SYSTEM
-// ══════════════════════════════════════════════════
 const $confetti = document.getElementById('confettiCanvas');
 const confCtx = $confetti.getContext('2d');
 const CONFETTI_COLORS = ['#C44D1A','#FF6B3D','#FFB088','#2563EB','#7C6CF0','#4ADE80','#FBBF24','#F472B6'];
@@ -1962,9 +1786,6 @@ function launchConfetti() {
   requestAnimationFrame(tick);
 }
 
-// ══════════════════════════════════════════════════
-// 9. EXPORT (with confetti)
-// ══════════════════════════════════════════════════
 $downloadBtn.onclick = () => {
   if (state.activePreset < 0) return;
   const cvs = document.createElement('canvas');
@@ -1973,7 +1794,6 @@ $downloadBtn.onclick = () => {
   link.download = 'twitscan-' + PRESETS[state.activePreset].name + '.png';
   link.href = cvs.toDataURL('image/png');
   link.click();
-  // Celebration
   launchConfetti();
   $downloadBtn.textContent = '✨ 완성!';
   showToast('✨ 이미지가 완성되었습니다');
@@ -1985,23 +1805,33 @@ $copyBtn.onclick = async () => {
   try {
     const cvs = document.createElement('canvas');
     renderPreset(cvs, state.activePreset, 2, getOpt(state.variant, state.sizeAdj), true);
-    const blob = await new Promise(r => cvs.toBlob(r, 'image/png'));
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    // Try ClipboardItem approach (Chrome, Edge)
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard && navigator.clipboard.write) {
+      const blob = await new Promise((resolve, reject) => {
+        cvs.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
+      });
+      await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+    } else {
+      // Fallback: copy as data URL text
+      const dataUrl = cvs.toDataURL('image/png');
+      await navigator.clipboard.writeText(dataUrl);
+      showToast('✨ 이미지 데이터가 복사됨 — 에디터에 붙여넣기 하세요');
+      $copyBtn.textContent = '✨ 복사됨!';
+      setTimeout(() => { $copyBtn.textContent = '📋 클립보드 복사'; }, 2000);
+      return;
+    }
     launchConfetti();
     $copyBtn.textContent = '✨ 복사됨!';
     showToast('✨ 클립보드에 복사됨 — 바로 붙여넣기 하세요');
     setTimeout(() => { $copyBtn.textContent = '📋 클립보드 복사'; }, 2000);
   } catch (e) {
+    console.error('Clipboard error:', e);
     showToast('⚠️ 복사 실패 — PNG 다운로드를 이용하세요');
   }
 };
 
-// Keyboard
 document.onkeydown = (e) => { if (e.key === 'Escape') closeModal(); };
 
-// ══════════════════════════════════════════════════
-// 10. TWEET SCORE ENGINE (realtime)
-// ══════════════════════════════════════════════════
 const $scoreBar = document.getElementById('scoreBar');
 const $sNum = document.getElementById('sNum');
 const $sRing = document.getElementById('sRing');
@@ -2016,7 +1846,6 @@ document.querySelectorAll('.a-opt').forEach(el => {
     const key = el.dataset.sopt;
     if (key === 'video' && scoreOpts.image) { scoreOpts.image = false; document.querySelector('.a-opt[data-sopt="image"]').classList.remove('active'); }
     if (key === 'image' && scoreOpts.video) { scoreOpts.video = false; document.querySelector('.a-opt[data-sopt="video"]').classList.remove('active'); }
-    // card image and regular image are the same for scoring
     if (key === 'geulka' && scoreOpts.image) { scoreOpts.image = false; document.querySelector('.a-opt[data-sopt="image"]').classList.remove('active'); }
     if (key === 'image' && scoreOpts.geulka) { scoreOpts.geulka = false; document.querySelector('.a-opt[data-sopt="geulka"]').classList.remove('active'); }
     scoreOpts[key] = !scoreOpts[key];
@@ -2051,7 +1880,6 @@ function analyzeForScore(text) {
 
   const scores = {};
 
-  // Length
   if (len >= 80 && len <= 200) scores.length = 100;
   else if (len >= 60 && len <= 240) scores.length = 75;
   else if (len >= 40 && len <= 260) scores.length = 55;
@@ -2059,39 +1887,33 @@ function analyzeForScore(text) {
   else if (len > 280) scores.length = 10;
   else scores.length = 20;
 
-  // Structure
   let st = 20;
   if (lineBreaks >= 1) st += 15; if (lineBreaks >= 2) st += 15; if (lineBreaks >= 3) st += 10;
   if (hasList) st += 20; if (hasNum && hasList) st += 10;
   if (len > 80 && lineBreaks === 0) st -= 10;
   scores.structure = Math.min(100, Math.max(0, st));
 
-  // Hook
   let hk = 10;
   if (hasQuestion) hk += 30; if (hasCTA) hk += 25; if (scoreOpts.poll) hk += 20;
   if (hasExcl) hk += 5; if (hasStrong) hk += 10;
   scores.hook = Math.min(100, Math.max(0, hk));
 
-  // Media
   if (scoreOpts.video) scores.media = 95;
   else if (scoreOpts.image || scoreOpts.geulka) scores.media = 85;
   else if (scoreOpts.thread) scores.media = 70;
   else if (scoreOpts.poll) scores.media = 50;
   else scores.media = 5;
 
-  // Shareability
   let sh = 15;
   if (hasValue) sh += 25; if (hasNum) sh += 10; if (hasList) sh += 15;
   if (hasPersonal) sh += 10; if (len >= 80) sh += 10; if (hasMedia || scoreOpts.thread) sh += 10;
   scores.share = Math.min(100, Math.max(0, sh));
 
-  // Curiosity
   let cu = 15;
   if (hasPersonal) cu += 20; if (hasCuriosity) cu += 20; if (hasStrong) cu += 10;
   if (scoreOpts.thread) cu += 15; if (len >= 100 && lineBreaks >= 1) cu += 10;
   scores.curiosity = Math.min(100, Math.max(0, cu));
 
-  // Penalties
   let pen = 0; const penR = [];
   if (hashtagCount > 3) { pen += 12; penR.push('해시태그 과다'); }
   if (mentionCount > 3) { pen += 8; penR.push('멘션 과다'); }
@@ -2104,7 +1926,6 @@ function analyzeForScore(text) {
   const avg = keys.reduce((s,k) => s + scores[k], 0) / keys.length;
   let finalScore = Math.max(0, Math.min(100, Math.round(avg) - pen));
 
-  // Tips
   const tips = [];
   if (scores.length >= 75) tips.push({t:'g',m:'글자 수 ' + len + '자 — 최적 범위',d:'80~200자가 타임라인에서 가장 잘 먹힙니다. 너무 짧으면 스크롤에 묻히고, 너무 길면 "더 보기"에 가려져서 사람들이 안 읽어요.'});
   if (hasQuestion) tips.push({t:'g',m:'질문형 — 답글 유도에 효과적',d:'질문이 있으면 사람들이 답글을 달게 됩니다. X에서는 좋아요보다 답글이 노출에 훨씬 큰 영향을 주기 때문에, 질문 하나만 넣어도 도달 범위가 확 넓어져요.\n📊 참고: 답글 가중치 13.5 vs 좋아요 0.5 (27배 차이)'});
@@ -2119,7 +1940,6 @@ function analyzeForScore(text) {
   if (hashtagCount === 0 && isKR) tips.push({t:'w',m:'해시태그 1~2개 추천',d:'해시태그는 검색으로 새로운 사람에게 노출되는 통로예요. 1~2개가 적당하고, 3개 넘으면 스팸처럼 보일 수 있어요.'});
   penR.forEach(r => tips.push({t:'b',m:r,d:'이런 요소가 있으면 X가 이 트윗의 노출을 줄입니다. 사람들이 "관심 없음"이나 "신고"를 누를 확률이 높아지고, 한 번 그러면 회복이 어려워요.\n📊 참고: 부정 피드백 -74.0 / 신고 -369.0'}));
 
-  // Algo advice
   const algoTips = [];
   algoTips.push('달린 답글에 직접 대댓글을 달면 노출이 폭발적으로 늘어남 (가중치 75.0)');
   algoTips.push('올린 후 30분이 승부처 — 이때 반응이 많을수록 더 많은 사람에게 퍼짐');
@@ -2139,19 +1959,16 @@ function updateScore() {
   if (!result) return;
   const { scores, finalScore, tips, algoTips } = result;
 
-  // Ring animation
-  const circumference = 2 * Math.PI * 52; // r=52
+  const circumference = 2 * Math.PI * 52;
   const offset = circumference - (finalScore / 100) * circumference;
   const color = finalScore >= 70 ? '#2E7D32' : finalScore >= 40 ? '#F57F17' : '#C62828';
   $sRing.style.strokeDasharray = circumference;
   $sRing.style.strokeDashoffset = offset;
   $sRing.style.stroke = color;
 
-  // Score number
   $sNum.textContent = finalScore;
   $sNum.style.color = color;
 
-  // Grade pill
   let gText, gClass;
   if (finalScore >= 80) { gText = '🔥 매우 높은 노출 예상'; gClass = 'high'; }
   else if (finalScore >= 60) { gText = '✨ 좋은 노출 예상'; gClass = 'high'; }
@@ -2160,7 +1977,6 @@ function updateScore() {
   $sGrade.textContent = gText;
   $sGrade.className = 'score-grade ' + gClass;
 
-  // 6 metric bars
   const barData = [
     { name: '길이', key: 'length', color: '#C44D1A' },
     { name: '구조', key: 'structure', color: '#2563EB' },
@@ -2176,13 +1992,11 @@ function updateScore() {
     row.className = 'sb-row';
     row.innerHTML = `<span class="sb-name">${b.name}</span><div class="sb-track"><div class="sb-fill" style="width:0%;background:${b.color}"></div></div><span class="sb-val" style="color:${b.color}">${v}</span>`;
     $sBars.appendChild(row);
-    // Animate bar fill
     requestAnimationFrame(() => {
       row.querySelector('.sb-fill').style.width = v + '%';
     });
   });
 
-  // Tip pills with click popover
   const tipIcons = { g: '✓', w: '⚠', b: '✕' };
   $sTips.innerHTML = '';
   tips.forEach(tip => {
@@ -2193,7 +2007,6 @@ function updateScore() {
     $sTips.appendChild(pill);
   });
 
-  // Algo advice note
   let algoHtml = '<strong>📌 올린 후에 이것만 하세요</strong> <span style="color:var(--text-muted)">(점수 미반영)</span><br>';
   algoTips.forEach(a => {
     algoHtml += `<div class="an-line"><span class="an-icon">⚡</span> ${a}</div>`;
@@ -2201,11 +2014,6 @@ function updateScore() {
   $sAlgo.innerHTML = algoHtml;
 }
 
-// Score updates are wired into main $text.oninput handler above
-
-// ══════════════════════════════════════════════════
-// 11. TYPING INTRO
-// ══════════════════════════════════════════════════
 function typeIntro() {
   const text = DEFAULT_TEXT;
   $text.value = '';
@@ -2218,7 +2026,6 @@ function typeIntro() {
     updateCharCount();
     renderAll();
     updateScore();
-    // Variable speed: pause longer on newlines and punctuation
     let delay = speed;
     const ch = text[idx - 1];
     if (ch === '\n') delay = speed * 4;
@@ -2226,24 +2033,16 @@ function typeIntro() {
     else if (ch === ' ') delay = speed * 0.5;
     setTimeout(typeNext, delay);
   }
-  // Start after a brief pause
   setTimeout(typeNext, 800);
 }
 
-// ══════════════════════════════════════════════════
-// 12. INIT
-// ══════════════════════════════════════════════════
-
-// Mobile: move settings panel above card section
 function handleMobileLayout() {
   const settingsPanel = document.getElementById('settingsPanel');
   const cardHeader = document.querySelector('.card-section-header');
   if (!settingsPanel || !cardHeader) return;
   if (window.innerWidth <= 700) {
-    // Move settings before card header (inside the right column)
     cardHeader.parentNode.insertBefore(settingsPanel, cardHeader);
   } else {
-    // Move settings back to left column (after content panel)
     const leftCol = document.querySelector('.workspace > div:first-child');
     leftCol.appendChild(settingsPanel);
   }
@@ -2251,7 +2050,6 @@ function handleMobileLayout() {
 handleMobileLayout();
 window.addEventListener('resize', handleMobileLayout);
 
-// Tip popover system
 const $popover = document.getElementById('tipPopover');
 const $popText = document.getElementById('popText');
 const $popClose = document.getElementById('popClose');
@@ -2259,26 +2057,20 @@ const $popClose = document.getElementById('popClose');
 function showPopover(target, text) {
   $popText.innerHTML = text.replace(/\n(📊.+)/g, '<br><span style="opacity:0.6;font-size:11px">$1</span>').replace(/\n/g, '<br>');
   $popover.classList.add('show');
-  // Position near the clicked pill
   const rect = target.getBoundingClientRect();
   const popW = 300;
-  // Try above first
   let top = rect.top - 8;
   let left = rect.left + rect.width / 2 - popW / 2;
-  // Clamp horizontal
   left = Math.max(8, Math.min(left, window.innerWidth - popW - 8));
-  // Show popover temporarily to measure height
   $popover.style.left = left + 'px';
   $popover.style.top = '0px';
   $popover.style.maxWidth = popW + 'px';
   const popH = $popover.offsetHeight;
-  // If not enough space above, show below
   if (rect.top - popH - 8 < 8) {
     top = rect.bottom + 8;
   } else {
     top = rect.top - popH - 8;
   }
-  // Clamp vertical
   top = Math.max(8, Math.min(top, window.innerHeight - popH - 8));
   $popover.style.top = top + 'px';
 }
@@ -2312,7 +2104,6 @@ initGrid();
 document.fonts.ready.then(() => {
   typeIntro();
 });
-// Fallback if fonts take too long
 setTimeout(() => {
   if (!$text.value) typeIntro();
 }, 2000);
