@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TwitScan — 트위터(X) 알고리즘 점수 분석기</title>
+<meta name="description" content="트윗을 입력하면 X(트위터) 알고리즘 기반으로 노출 점수를 실시간 분석하고, 타이포그래피 이미지 카드로 변환합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;500;600;700;900&family=Gothic+A1:wght@400;500;700;900&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN: Editorial / Refined Minimalism
+   PALETTE: Warm paper tones + burnt orange accent
+   ═══════════════════════════════════════════════ */
+:root {
+  --bg: #F4F1EC;
+  --surface: #FFFFFF;
+  --surface-alt: #FAF8F5;
+  --border: #E5E0D8;
+  --border-light: #EEEAE4;
+  --text: #1C1B18;
+  --text-dim: #76726A;
+  --text-muted: #ADA9A0;
+  --accent: #C44D1A;
+  --accent-light: #FFF1EC;
+  --accent-hover: #A83D12;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.10);
+  --transition: 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Pretendard','IBM Plex Sans KR','Noto Sans KR',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+}
+.app{position:relative;z-index:1;}
+
+/* ── Header ── */
+.header{
+  text-align:center;padding:44px 20px 32px;
+  animation:fadeIn 0.6s ease both;
+}
+.header-top{
+  display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;
+}
+.header .brand{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;color:var(--accent);
+  letter-spacing:2.5px;text-transform:uppercase;
+}
+.follow-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 14px;border-radius:999px;
+  background:#000;color:#fff;
+  font-size:12px;font-weight:600;
+  text-decoration:none;
+  transition:all 0.2s;
+}
+.follow-btn:hover{background:#333;transform:scale(1.05);}
+.brand-dot{
+  width:7px;height:7px;background:var(--accent);
+  border-radius:2px;transform:rotate(45deg);
+}
+.header h1{
+  font-family:'Pretendard','IBM Plex Sans KR',sans-serif;
+  font-size:clamp(26px,5vw,42px);font-weight:900;
+  letter-spacing:-1px;line-height:1.2;margin-bottom:8px;
+}
+.header p{font-size:14.5px;color:var(--text-dim);max-width:400px;margin:0 auto;line-height:1.6;}
+
+/* ── Main Layout ── */
+.workspace{
+  max-width:1180px;margin:0 auto;padding:0 20px 80px;
+  display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start;
+}
+@media(max-width:900px){
+  .workspace{grid-template-columns:1fr;max-width:600px;}
+}
+
+/* ── Panel ── */
+.panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+}
+.panel-head{
+  padding:15px 20px 12px;border-bottom:1px solid var(--border-light);
+  font-size:11px;font-weight:600;letter-spacing:1.8px;
+  text-transform:uppercase;color:var(--text-muted);
+}
+.panel-body{padding:20px;}
+
+/* ── Form ── */
+.field{margin-bottom:18px;}
+.field:last-child{margin-bottom:0;}
+.field>label{
+  display:block;font-size:11.5px;font-weight:600;
+  color:var(--text-dim);margin-bottom:6px;letter-spacing:0.3px;
+}
+textarea,input[type="text"]{
+  width:100%;background:var(--surface-alt);
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px 14px;font-family:'IBM Plex Sans KR',sans-serif;
+  font-size:14.5px;color:var(--text);outline:none;
+  transition:border-color var(--transition),box-shadow var(--transition);
+  line-height:1.65;resize:none;
+}
+textarea{height:148px;}
+textarea:focus,input[type="text"]:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light);
+}
+textarea::placeholder,input::placeholder{color:var(--text-muted);}
+.hint{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:5px;font-size:11px;color:var(--text-muted);
+}
+.hint code{
+  background:var(--surface-alt);border:1px solid var(--border-light);
+  padding:1px 5px;border-radius:4px;font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* ── Chips ── */
+.chip-group{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{
+  padding:7px 13px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface-alt);
+  font-size:12.5px;font-family:'IBM Plex Sans KR',sans-serif;
+  cursor:pointer;transition:all var(--transition);color:var(--text-dim);
+  user-select:none;
+}
+.chip:hover{border-color:var(--accent);color:var(--text);}
+.chip.active{background:var(--text);color:#fff;border-color:var(--text);}
+
+/* ── Toggle ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;}
+.toggle-label{font-size:13px;color:var(--text);}
+.toggle{
+  width:40px;height:22px;background:var(--border);border-radius:11px;
+  position:relative;cursor:pointer;transition:background var(--transition);
+  flex-shrink:0;
+}
+.toggle.on{background:var(--accent);}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;background:#fff;border-radius:50%;
+  transition:transform var(--transition);
+  box-shadow:0 1px 3px rgba(0,0,0,0.12);
+}
+.toggle.on::after{transform:translateX(18px);}
+
+/* ── Preview Grid ── */
+.preview-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;
+}
+@media(max-width:900px){.preview-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:480px){.preview-grid{gap:10px;}}
+
+.card-wrap{
+  position:relative;cursor:pointer;
+  border-radius:var(--radius);overflow:hidden;
+  border:2px solid transparent;
+  transition:all var(--transition);
+  box-shadow:var(--shadow);
+  background:var(--surface);
+}
+.card-wrap:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 30px rgba(0,0,0,0.10);
+  border-color:var(--accent);
+}
+.card-wrap canvas{
+  display:block;width:100%;height:auto;
+}
+.card-label{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:8px 12px;
+  background:linear-gradient(transparent,rgba(0,0,0,0.6));
+  color:#fff;font-size:11px;font-weight:600;
+  letter-spacing:0.5px;
+}
+
+/* ── Modal ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.55);
+  z-index:1000;display:none;align-items:center;justify-content:center;
+  padding:20px;backdrop-filter:blur(8px);
+  animation:fadeIn 0.2s ease;
+}
+.modal-overlay.show{display:flex;}
+.modal{
+  background:var(--surface);border-radius:18px;
+  max-width:680px;width:100%;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);
+  animation:slideUp 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+.modal-top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 24px;border-bottom:1px solid var(--border-light);
+}
+.modal-title{font-size:15px;font-weight:700;color:var(--text);}
+.modal-close{
+  width:32px;height:32px;border:none;background:var(--surface-alt);
+  border-radius:8px;cursor:pointer;font-size:16px;color:var(--text-dim);
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition);
+}
+.modal-close:hover{background:var(--border);color:var(--text);}
+.modal-preview{
+  padding:24px;display:flex;justify-content:center;
+  background:repeating-conic-gradient(var(--surface-alt) 0% 25%, var(--bg) 0% 50%) 50% / 16px 16px;
+}
+.modal-preview canvas{
+  max-width:100%;max-height:50vh;border-radius:8px;
+  box-shadow:0 2px 20px rgba(0,0,0,0.08);
+}
+.modal-controls{padding:0 24px 16px;}
+.modal-controls .field{margin-bottom:14px;}
+.modal-controls .field>label{
+  font-size:11px;font-weight:600;color:var(--text-dim);
+  margin-bottom:5px;display:block;letter-spacing:0.3px;
+}
+.modal-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:16px 24px 24px;
+}
+.btn{
+  padding:13px 20px;border-radius:var(--radius-sm);border:none;
+  font-family:'IBM Plex Sans KR',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all var(--transition);text-align:center;
+}
+.btn-primary{background:var(--text);color:#fff;}
+.btn-primary:hover{background:#333;}
+.btn-primary.success{background:#16a34a;}
+.btn-secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--text);}
+
+/* ── Size slider ── */
+.size-row{display:flex;align-items:center;gap:10px;}
+.size-row input[type="range"]{
+  flex:1;-webkit-appearance:none;height:3px;
+  background:var(--border);border-radius:2px;outline:none;border:none;padding:0;
+}
+.size-row input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;
+  background:var(--text);border-radius:50%;cursor:pointer;
+}
+.size-val{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--text-dim);min-width:24px;text-align:right;
+}
+
+/* ── Score Panel (prominent) ── */
+.score-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+  margin-bottom:16px;box-shadow:var(--shadow);
+  transition:all var(--transition);
+}
+.score-hero{
+  display:flex;align-items:center;gap:20px;
+  padding:20px;
+}
+.score-ring-area{
+  position:relative;width:100px;height:100px;flex-shrink:0;
+}
+.score-ring{width:100px;height:100px;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--border-light);stroke-width:8;}
+.ring-fg{
+  fill:none;stroke-width:8;stroke-linecap:round;
+  transition:stroke-dashoffset 0.8s cubic-bezier(0.25,1,0.5,1),stroke 0.3s;
+}
+.score-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.score-num{
+  font-family:'IBM Plex Mono',monospace;font-size:32px;font-weight:700;
+  line-height:1;transition:color 0.3s;
+}
+.score-label{font-size:11px;color:var(--text-muted);margin-top:2px;}
+
+.score-right{flex:1;min-width:0;}
+.score-grade{
+  font-size:13px;font-weight:700;margin-bottom:10px;
+  padding:4px 12px;border-radius:999px;display:inline-block;
+}
+.score-grade.high{background:#E8F5E9;color:#2E7D32;}
+.score-grade.mid{background:#FFF8E1;color:#F57F17;}
+.score-grade.low{background:#FFEBEE;color:#C62828;}
+
+/* 6 metric bars */
+.score-bars{display:flex;flex-direction:column;gap:6px;}
+.sb-row{display:flex;align-items:center;gap:8px;}
+.sb-name{
+  font-size:11px;color:var(--text-dim);width:44px;flex-shrink:0;
+  font-weight:500;text-align:right;
+}
+.sb-track{flex:1;height:6px;background:var(--surface-alt);border:1px solid var(--border-light);border-radius:3px;overflow:hidden;}
+.sb-fill{height:100%;border-radius:3px;transition:width 0.6s cubic-bezier(0.25,1,0.5,1);}
+.sb-val{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+  width:28px;text-align:right;flex-shrink:0;
+}
+
+/* Tips */
+.score-tips-area{
+  padding:0 20px 14px;
+  display:flex;flex-wrap:wrap;gap:6px;
+}
+.stip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;padding:4px 10px;border-radius:999px;
+  line-height:1.3;cursor:pointer;position:relative;
+}
+.stip.g{background:#E8F5E9;color:#2E7D32;border:1px solid #C8E6C9;}
+.stip.w{background:#FFF8E1;color:#E65100;border:1px solid #FFE0B2;}
+.stip.b{background:#FFEBEE;color:#C62828;border:1px solid #FFCDD2;}
+.stip.has-detail{cursor:pointer;}
+.stip.has-detail::after{content:' ⓘ';font-size:9px;opacity:0.5;}
+
+/* Global tooltip popover */
+.tip-popover{
+  position:fixed;
+  background:var(--text);color:#fff;
+  font-size:12.5px;font-weight:400;line-height:1.6;
+  padding:12px 16px;border-radius:12px;
+  max-width:300px;width:max-content;
+  box-shadow:0 8px 32px rgba(0,0,0,0.24);
+  z-index:9999;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.15s;
+}
+.tip-popover.show{opacity:1;pointer-events:auto;}
+.tip-popover .pop-close{
+  position:absolute;top:6px;right:10px;
+  font-size:14px;cursor:pointer;opacity:0.5;
+  background:none;border:none;color:#fff;padding:2px;
+}
+.tip-popover .pop-close:hover{opacity:1;}
+
+/* Algo note */
+.score-algo-note{
+  padding:10px 20px 14px;border-top:1px solid var(--border-light);
+  font-size:11px;color:var(--text-muted);line-height:1.6;
+}
+.score-algo-note strong{color:var(--text-dim);}
+.score-algo-note .an-line{display:flex;gap:5px;align-items:flex-start;padding:1px 0;}
+.score-algo-note .an-icon{color:var(--accent);flex-shrink:0;}
+
+@media(max-width:500px){
+  .score-hero{flex-direction:column;align-items:stretch;gap:14px;}
+  .score-ring-area{margin:0 auto;}
+}
+
+/* ── Attach Options (in content panel) ── */
+.attach-opts{
+  display:flex;gap:6px;flex-wrap:wrap;
+}
+.a-opt{
+  display:flex;align-items:center;gap:4px;
+  padding:6px 12px;border-radius:999px;
+  background:var(--surface-alt);border:1px solid var(--border-light);
+  font-size:12px;color:var(--text-dim);cursor:pointer;
+  transition:all var(--transition);user-select:none;
+}
+.a-opt:hover{border-color:var(--accent);color:var(--text);}
+.a-opt.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ── Card Section Header ── */
+.card-section-header{
+  margin-bottom:16px;padding:0 2px;
+}
+.card-section-line{
+  height:1px;background:var(--border);margin-bottom:16px;
+}
+.card-section-title{
+  font-size:14px;font-weight:700;color:var(--text);
+  margin-bottom:4px;
+}
+.card-section-sub{
+  font-size:12px;color:var(--text-muted);
+}
+
+/* ── Animations ── */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardPop{
+  0%{opacity:0;transform:scale(0.85) translateY(16px);}
+  60%{transform:scale(1.03) translateY(-2px);}
+  100%{opacity:1;transform:scale(1) translateY(0);}
+}
+.workspace>:nth-child(1){animation:slideUp 0.5s ease both 0.1s;}
+.workspace>:nth-child(2){animation:slideUp 0.5s ease both 0.18s;}
+.card-wrap{
+  opacity:0;
+  animation:cardPop 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+/* ── Confetti Canvas ── */
+#confettiCanvas{
+  position:fixed;inset:0;z-index:3000;pointer-events:none;
+  display:none;
+}
+
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(70px);
+  background:var(--text);color:#fff;
+  padding:10px 24px;border-radius:999px;
+  font-size:13.5px;font-weight:500;z-index:2000;
+  opacity:0;transition:all 0.35s cubic-bezier(0.16,1,0.3,1);
+  pointer-events:none;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="brand"><div class="brand-dot"></div> TwitScan</div>
+      <a class="follow-btn" href="https://x.com/intent/follow?screen_name=FulltimeScam" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        팔로우
+      </a>
+    </div>
+    <h1>내 트윗, 알고리즘에 몇 점?</h1>
+    <p>X 알고리즘 기반 실시간 점수 분석</p>
+  </div>
+
+  <div class="workspace">
+    <!-- ═══ Left: Input Panel ═══ -->
+    <div>
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-head">내용</div>
+        <div class="panel-body">
+          <div class="field">
+            <textarea id="tweetText" placeholder="여기에 트윗 내용을 입력하세요..."></textarea>
+            <div class="hint">
+              <span><code>**텍스트**</code> → 강조</span>
+              <span id="charCount">0자</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="row-2">
+              <div>
+                <label>이름</label>
+                <input type="text" id="userName" value="FTS">
+              </div>
+              <div>
+                <label>아이디</label>
+                <input type="text" id="userHandle" value="@FulltimeScam">
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>첨부 미디어 <span style="font-weight:400;color:var(--text-muted);font-size:11px">— 점수에 반영됩니다</span></label>
+            <div class="attach-opts" id="attachOpts">
+              <div class="a-opt active" data-sopt="geulka">🎴 카드 이미지</div>
+              <div class="a-opt" data-sopt="image">🖼️ 이미지</div>
+              <div class="a-opt" data-sopt="video">🎬 영상</div>
+              <div class="a-opt" data-sopt="thread">🧵 쓰레드</div>
+              <div class="a-opt" data-sopt="poll">📊 투표</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="settingsPanel">
+        <div class="panel-head">설정</div>
+        <div class="panel-body">
+          <div class="field">
+            <label>비율</label>
+            <div class="chip-group" id="aspectChips"></div>
+          </div>
+          <div class="field">
+            <div class="toggle-row">
+              <span class="toggle-label">날짜 표시</span>
+              <div class="toggle on" id="dateToggle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Right: Score + Preview Grid ═══ -->
+    <div>
+      <!-- Score Panel -->
+      <div class="score-panel" id="scoreBar" style="display:none;">
+        <div class="score-hero">
+          <div class="score-ring-area">
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52"/>
+              <circle class="ring-fg" id="sRing" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327"/>
+            </svg>
+            <div class="score-center">
+              <div class="score-num" id="sNum">0</div>
+              <div class="score-label">점</div>
+            </div>
+          </div>
+          <div class="score-right">
+            <div class="score-grade" id="sGrade"></div>
+            <div class="score-bars" id="sBars"></div>
+          </div>
+        </div>
+        <div class="score-tips-area" id="sTips"></div>
+        <div class="score-algo-note" id="sAlgo"></div>
+      </div>
+
+      <div class="card-section-header">
+        <div class="card-section-line"></div>
+        <div class="card-section-title">📸 이미지가 없다면, 이 카드를 사용해보세요</div>
+        <div class="card-section-sub">트윗 내용이 타이포그래피 이미지로 변환됩니다</div>
+      </div>
+
+      <div class="preview-grid" id="previewGrid"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-top">
+      <span class="modal-title" id="modalTitle">미니멀 화이트</span>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-preview">
+      <canvas id="modalCanvas"></canvas>
+    </div>
+    <div class="modal-controls">
+      <div class="field">
+        <label>컬러 변형</label>
+        <div class="chip-group" id="variantChips"></div>
+      </div>
+      <div class="field">
+        <label>글자 크기 조절</label>
+        <div class="size-row">
+          <input type="range" id="modalFontSize" min="0" max="12" value="6">
+          <span class="size-val" id="modalSizeVal">±0</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="downloadBtn">📥 PNG 다운로드</button>
+      <button class="btn btn-secondary" id="copyBtn">📋 클립보드 복사</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="tip-popover" id="tipPopover"><button class="pop-close" id="popClose">✕</button><span id="popText"></span></div>
+<script>
+// ══════════════════════════════════════════════════
+// 1. FONT CONFIGURATION
+// ══════════════════════════════════════════════════
+const FONT = {
+  sans: '"IBM Plex Sans KR", "Noto Sans KR", sans-serif',
+  sansAlt: '"Gothic A1", "Noto Sans KR", sans-serif',
+  serif: '"Noto Serif KR", "Gowun Batang", serif',
+  serifAlt: '"Gowun Batang", "Noto Serif KR", serif',
+  mono: '"IBM Plex Mono", monospace',
+  noto: '"Noto Sans KR", sans-serif',
+};
+
+// ══════════════════════════════════════════════════
+// 2. PRESET DEFINITIONS
+// ══════════════════════════════════════════════════
+const PRESETS = [
+  // ── 0: Neon Glow ──
+  {
+    name: '네온 글로우',
+    variants: [
+      { bg: ['#0A0A0F','#0D0D14'], text: '#FFFFFF', sub: '#333344', accent: '#00FF88', glow: '#00FF8844' },
+      { bg: ['#0A0A0F','#0F0A14'], text: '#FFFFFF', sub: '#443344', accent: '#FF00AA', glow: '#FF00AA44' },
+      { bg: ['#0A0A0F','#0A0F14'], text: '#FFFFFF', sub: '#334444', accent: '#00CCFF', glow: '#00CCFF44' },
+    ],
+    font: FONT.noto,
+    fontWeight: 700,
+    align: 'center',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      const pad = w * 0.10;
+      // glow orb
+      const grd = ctx.createRadialGradient(w*0.5, h*0.45, 0, w*0.5, h*0.45, w*0.4);
+      grd.addColorStop(0, v.glow); grd.addColorStop(1, 'transparent');
+      ctx.fillStyle = grd; ctx.fillRect(0,0,w,h);
+      // text with glow
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0, 1.05);
+      const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.45, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2 - autoSize * 0.1;
+      // shadow glow pass
+      ctx.shadowColor = v.accent;
+      ctx.shadowBlur = w * 0.04;
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.45, this.font, this.fontWeight, v.text, v.accent, 'center');
+      ctx.shadowBlur = 0;
+      // corner accents
+      const cs = w * 0.04;
+      ctx.strokeStyle = v.accent + '33'; ctx.lineWidth = 1.5;
+      // top-left
+      ctx.beginPath(); ctx.moveTo(pad, pad + cs); ctx.lineTo(pad, pad); ctx.lineTo(pad + cs, pad); ctx.stroke();
+      // bottom-right
+      ctx.beginPath(); ctx.moveTo(w-pad, h-pad-cs); ctx.lineTo(w-pad, h-pad); ctx.lineTo(w-pad-cs, h-pad); ctx.stroke();
+      // ornament
+      ctx.fillStyle = v.sub;
+      ctx.font = `400 ${Math.round(w * 0.025)}px ${FONT.sans}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('✧', w / 2, h - pad * 0.8);
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = `400 ${Math.round(w * 0.022)}px ${FONT.mono}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w / 2, h - pad * 0.4);
+      }
+    }
+  },
+
+  // ── 1: Code / Dev ──
+  {
+    name: '코드 / 개발',
+    variants: [
+      { bg: ['#1E1E2E','#181828'], text: '#CDD6F4', sub: '#45475A', accent: '#89B4FA', accentAlt: '#F38BA8' },
+      { bg: ['#1A1B26','#16161E'], text: '#C0CAF5', sub: '#3B3F52', accent: '#7AA2F7', accentAlt: '#FF9E64' },
+      { bg: ['#282C34','#21252B'], text: '#ABB2BF', sub: '#3E4451', accent: '#61AFEF', accentAlt: '#E06C75' },
+    ],
+    font: FONT.sans,
+    fontWeight: 500,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      const pad = w * 0.08;
+      const innerPad = w * 0.05;
+      // terminal dots
+      const dotY = pad + innerPad;
+      const dotR = w * 0.008;
+      ctx.fillStyle = '#FF5F56'; ctx.beginPath(); ctx.arc(pad + innerPad, dotY, dotR, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#FFBD2E'; ctx.beginPath(); ctx.arc(pad + innerPad + dotR*3.5, dotY, dotR, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#27C93F'; ctx.beginPath(); ctx.arc(pad + innerPad + dotR*7, dotY, dotR, 0, Math.PI*2); ctx.fill();
+      // line numbers area
+      const lineNumW = w * 0.07;
+      const codeY = pad + innerPad + w * 0.04;
+      const lineNumSize = Math.round(w * 0.020);
+      // text area
+      const textX = pad + lineNumW + w * 0.03;
+      const textMaxW = w - textX - pad - innerPad;
+      const textMaxH = h - codeY - pad * 2;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, textMaxH, opt.sizeAdj || 0);
+      const textLineH = autoSize * 1.65;
+      // draw line numbers aligned to text lines
+      const lines = wrapSegments(ctx, segs, textMaxW, autoSize, textLineH, this.font, this.fontWeight);
+      ctx.fillStyle = v.sub + '44';
+      ctx.font = `400 ${lineNumSize}px ${FONT.mono}`;
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(String(i + 1).padStart(2,' '), pad + lineNumW, codeY + i * textLineH + (autoSize - lineNumSize) * 0.4);
+      }
+      // draw text
+      drawSegments(ctx, segs, textX, codeY, textMaxW, autoSize, textLineH, this.font, this.fontWeight, v.text, v.accent, 'left');
+      // cursor
+      ctx.fillStyle = v.accent + '66';
+      ctx.font = `400 ${Math.round(w * 0.022)}px ${FONT.mono}`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('> _', pad + innerPad, h - pad);
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = `400 ${Math.round(w * 0.020)}px ${FONT.mono}`;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w - pad - innerPad, h - pad);
+      }
+      drawMeta(ctx, w, h, pad, v.sub + '88', opt);
+    }
+  },
+  // ── 2: Minimal White ──
+  {
+    name: '미니멀 화이트',
+    variants: [
+      { bg: ['#FAFAF7','#F5F3EE'], text: '#1A1A1A', sub: '#AAAAAA', accent: '#C44D1A' },
+      { bg: ['#F7F5F0','#F0EDE5'], text: '#2A2520', sub: '#B0A898', accent: '#8B6914' },
+      { bg: ['#F5F8FA','#EDF2F6'], text: '#1A2030', sub: '#94A3B0', accent: '#2563EB' },
+    ],
+    font: FONT.serif,
+    fontWeight: 500,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      addNoise(ctx, w, h, 0.012);
+      const pad = w * 0.10;
+      // top line
+      ctx.fillStyle = v.sub + '55';
+      ctx.fillRect(pad, pad, w * 0.12, 1.5);
+      // text
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0);
+      const textY = pad + 30;
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.7, this.font, this.fontWeight, v.text, v.accent, 'left');
+      // bottom dot
+      ctx.fillStyle = v.accent;
+      ctx.beginPath(); ctx.arc(w - pad, h - pad, 3.5, 0, Math.PI * 2); ctx.fill();
+      // handle
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = `400 ${Math.round(w * 0.024)}px ${FONT.sans}`;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w - pad, h - pad + 1);
+      }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
+    }
+  },
+  // ── 3: Impact Dark ──
+  {
+    name: '임팩트 다크',
+    variants: [
+      { bg: ['#0A0A0A','#141414'], text: '#FFFFFF', sub: '#555555', accent: '#FF4400' },
+      { bg: ['#0A0A10','#12121F'], text: '#FFFFFF', sub: '#555566', accent: '#7C6CF0' },
+      { bg: ['#0A0F0A','#0F1A0F'], text: '#FFFFFF', sub: '#446644', accent: '#4ADE80' },
+    ],
+    font: FONT.noto,
+    fontWeight: 900,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      // accent bar
+      const pad = w * 0.09;
+      ctx.fillStyle = v.accent;
+      roundRect(ctx, pad, pad, 4, h * 0.25, 2); ctx.fill();
+      // text – push it big
+      const textPad = pad + 20;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - textPad - pad, h * 0.60, opt.sizeAdj || 0, 1.1);
+      drawSegments(ctx, segs, textPad, pad + 8, w - textPad - pad, autoSize, autoSize * 1.35, this.font, this.fontWeight, v.text, v.accent, 'left');
+      // handle bottom
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = `500 ${Math.round(w * 0.026)}px ${FONT.sans}`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, textPad, h - pad);
+      }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
+    }
+  },
+  // ── 4: Editorial ──
+  {
+    name: '에디토리얼',
+    variants: [
+      { bg: ['#F5F0E8','#EDE7DB'], text: '#2A2520', sub: '#A09888', accent: '#C44D1A', label: '#8A8070' },
+      { bg: ['#F0F2F5','#E8EBF0'], text: '#1A1E28', sub: '#8890A0', accent: '#2563EB', label: '#7080A0' },
+      { bg: ['#F5F0F5','#EDE5ED'], text: '#2A2028', sub: '#A090A0', accent: '#9333EA', label: '#8870A0' },
+    ],
+    font: FONT.sans,
+    fontWeight: 500,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      addNoise(ctx, w, h, 0.015);
+      const pad = w * 0.10;
+      const padL = w * 0.14;
+      // label
+      ctx.fillStyle = v.label;
+      ctx.font = `600 ${Math.round(w * 0.022)}px ${FONT.mono}`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('INSIGHT', padL, pad);
+      // line
+      ctx.fillStyle = v.sub + '44';
+      ctx.fillRect(padL, pad + Math.round(w * 0.038), w - padL - pad, 1);
+      // number
+      ctx.fillStyle = v.accent + '18';
+      ctx.font = `900 ${Math.round(w * 0.22)}px ${FONT.noto}`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('01', pad * 0.3, pad * 0.5);
+      // text
+      const textY = pad + Math.round(w * 0.06);
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - padL - pad, h * 0.52, opt.sizeAdj || 0);
+      drawSegments(ctx, segs, padL, textY, w - padL - pad, autoSize, autoSize * 1.7, this.font, this.fontWeight, v.text, v.accent, 'left', 'underline');
+      // bottom line + handle
+      ctx.fillStyle = v.sub + '44';
+      ctx.fillRect(padL, h - pad - Math.round(w * 0.05), w - padL - pad, 1);
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = `400 ${Math.round(w * 0.024)}px ${FONT.sans}`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, padL, h - pad);
+      }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
+    }
+  },
+  // ── 5: Emotional Gradient ──
+  {
+    name: '감성 그라데이션',
+    variants: [
+      { bg: ['#1A1A2E','#2D1B4E'], text: '#F0EEF8', sub: '#8878A8', accent: '#D4B0FF' },
+      { bg: ['#0D2137','#1A3A5C'], text: '#E8F0FF', sub: '#5A7DA6', accent: '#88CCFF' },
+      { bg: ['#2A1520','#3D2010'], text: '#FFE8E0', sub: '#A07868', accent: '#FFB088' },
+      { bg: ['#0D1F15','#1A2E1F'], text: '#E0F2E9', sub: '#5F9A78', accent: '#88FFBB' },
+    ],
+    font: FONT.serif,
+    fontWeight: 600,
+    align: 'center',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      // glow
+      const grd = ctx.createRadialGradient(w*0.5, h*0.4, 0, w*0.5, h*0.4, w*0.5);
+      grd.addColorStop(0, v.accent + '10'); grd.addColorStop(1, 'transparent');
+      ctx.fillStyle = grd; ctx.fillRect(0,0,w,h);
+      const pad = w * 0.12;
+      // top ornament
+      ctx.fillStyle = v.sub + '66';
+      ctx.font = `400 ${Math.round(w * 0.03)}px ${FONT.serif}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('✦', w / 2, pad * 0.7);
+      // text
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.50, opt.sizeAdj || 0);
+      const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.8, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2 - autoSize * 0.2;
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.8, this.font, this.fontWeight, v.text, v.accent, 'center');
+      // bottom handle
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = `400 ${Math.round(w * 0.025)}px ${FONT.sans}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText('— ' + opt.handle, w / 2, h - pad);
+      }
+      drawMeta(ctx, w, h, pad, v.sub + '88', opt);
+    }
+  },
+  // ── 6: Bold Color ──
+  {
+    name: '볼드 컬러',
+    variants: [
+      { bg: ['#FF4400','#E63D00'], text: '#FFFFFF', sub: '#FFFFFF88', accent: '#FFD4C4' },
+      { bg: ['#2563EB','#1D4FD7'], text: '#FFFFFF', sub: '#FFFFFF88', accent: '#BFDBFE' },
+      { bg: ['#16A34A','#12873D'], text: '#FFFFFF', sub: '#FFFFFF88', accent: '#BBF7D0' },
+      { bg: ['#9333EA','#7C28C8'], text: '#FFFFFF', sub: '#FFFFFF88', accent: '#E9D5FF' },
+      { bg: ['#E11D48','#BE1A3E'], text: '#FFFFFF', sub: '#FFFFFF88', accent: '#FFD4DF' },
+    ],
+    font: FONT.noto,
+    fontWeight: 900,
+    align: 'center',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      const pad = w * 0.10;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.60, opt.sizeAdj || 0, 1.1);
+      const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.35, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2 - autoSize * 0.15;
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.35, this.font, this.fontWeight, v.text, v.accent, 'center');
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = `500 ${Math.round(w * 0.025)}px ${FONT.sans}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w / 2, h - pad);
+      }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
+    }
+  },
+  // ── 7: Typewriter ──
+  {
+    name: '타이프라이터',
+    variants: [
+      { bg: ['#FFFFF8','#FDFDF0'], text: '#333333', sub: '#BBBBAA', accent: '#C44D1A', lines: '#E8E4D8' },
+      { bg: ['#FFF8F5','#FDF0ED'], text: '#3A2A2A', sub: '#C4AAAA', accent: '#AA3322', lines: '#F0D8D0' },
+      { bg: ['#F8FAFF','#F0F4FD'], text: '#2A2A3A', sub: '#AAAACC', accent: '#2255AA', lines: '#D8E0F0' },
+    ],
+    font: FONT.sans,
+    fontWeight: 400,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      const pad = w * 0.10;
+      const padL = w * 0.16;
+      const lineH = w * 0.055;
+      // ruled lines
+      ctx.strokeStyle = v.lines;
+      ctx.lineWidth = 0.8;
+      for (let y = pad; y < h - pad * 0.5; y += lineH) {
+        ctx.beginPath(); ctx.moveTo(pad * 0.8, y); ctx.lineTo(w - pad * 0.8, y); ctx.stroke();
+      }
+      // red margin line
+      ctx.strokeStyle = v.accent + '33';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL - 6, pad * 0.5); ctx.lineTo(padL - 6, h - pad * 0.5); ctx.stroke();
+      // date stamp
+      const now = new Date();
+      ctx.fillStyle = v.sub;
+      ctx.font = `400 ${Math.round(w * 0.022)}px ${FONT.mono}`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0'), padL, pad + 4);
+      // text
+      const textY = pad + w * 0.05;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - padL - pad, h * 0.58, opt.sizeAdj || 0);
+      drawSegments(ctx, segs, padL, textY, w - padL - pad, autoSize, autoSize * 1.72, this.font, this.fontWeight, v.text, v.accent, 'left', 'underline');
+      // em dash + name
+      if (opt.name) {
+        ctx.fillStyle = v.sub;
+        ctx.font = `400 ${Math.round(w * 0.024)}px ${FONT.sans}`;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText('— ' + opt.name, w - pad, h - pad);
+      }
+    }
+  },
+  // ── 8: Brutalist ──
+  {
+    name: '브루탈리스트',
+    variants: [
+      { bg: ['#F5F5F0','#EEEEEA'], text: '#000000', sub: '#999999', accent: '#FF0000', border: '#000000' },
+      { bg: ['#000000','#0A0A0A'], text: '#FFFFFF', sub: '#666666', accent: '#FFFF00', border: '#FFFFFF' },
+      { bg: ['#1A1AFF','#0000DD'], text: '#FFFFFF', sub: '#8888FF', accent: '#FFFF00', border: '#FFFFFF' },
+    ],
+    font: FONT.sansAlt,
+    fontWeight: 900,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      const pad = w * 0.07;
+      // thick border
+      ctx.strokeStyle = v.border;
+      ctx.lineWidth = w * 0.008;
+      ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      // diagonal accent line
+      ctx.strokeStyle = v.accent;
+      ctx.lineWidth = w * 0.004;
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad + w * 0.15, pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, pad + h * 0.15); ctx.stroke();
+      // text
+      const textPad = pad * 2.2;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - textPad * 2, h * 0.55, opt.sizeAdj || 0, 1.05);
+      const totalH = getTextHeight(ctx, segs, w - textPad * 2, autoSize, autoSize * 1.4, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2;
+      drawSegments(ctx, segs, textPad, textY, w - textPad * 2, autoSize, autoSize * 1.4, this.font, this.fontWeight, v.text, v.accent, 'left');
+      // handle
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '500 ' + Math.round(w * 0.022) + 'px ' + FONT.mono;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w - pad * 2, h - pad * 1.8);
+      }
+      drawMeta(ctx, w, h, pad * 2, v.sub, opt);
+    }
+  },
+  // ── 9: Polaroid ──
+  {
+    name: '폴라로이드',
+    variants: [
+      { bg: ['#F8F6F1','#F0EDE5'], card: '#FFFFFF', text: '#2C2C2C', sub: '#AAAAAA', accent: '#D4442A' },
+      { bg: ['#E8E0D8','#DDD5CA'], card: '#FFFFF8', text: '#333322', sub: '#AA9977', accent: '#886622' },
+      { bg: ['#D8E4EC','#C8D8E4'], card: '#FFFFFF', text: '#223344', sub: '#7799AA', accent: '#2266AA' },
+    ],
+    font: FONT.serif,
+    fontWeight: 500,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      // card shadow + white card
+      const margin = w * 0.08;
+      const cardX = margin, cardY = margin * 0.7;
+      const cardW = w - margin * 2, cardH = h - margin * 1.4;
+      ctx.shadowColor = 'rgba(0,0,0,0.12)';
+      ctx.shadowBlur = w * 0.03;
+      ctx.shadowOffsetY = w * 0.01;
+      ctx.fillStyle = v.card;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      // inner padding
+      const innerPad = cardW * 0.10;
+      const textX = cardX + innerPad;
+      const textMaxW = cardW - innerPad * 2;
+      // tape accent at top
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = v.accent;
+      ctx.translate(w * 0.5, cardY - w * 0.005);
+      ctx.rotate(-0.04);
+      ctx.fillRect(-w * 0.08, 0, w * 0.16, w * 0.025);
+      ctx.restore();
+      // text
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, cardH * 0.55, opt.sizeAdj || 0);
+      const textY = cardY + cardH * 0.15;
+      drawSegments(ctx, segs, textX, textY, textMaxW, autoSize, autoSize * 1.75, this.font, this.fontWeight, v.text, v.accent, 'left');
+      // bottom signature line
+      ctx.strokeStyle = v.sub + '44';
+      ctx.lineWidth = 1;
+      const lineY2 = cardY + cardH - innerPad * 1.5;
+      ctx.beginPath(); ctx.moveTo(textX, lineY2); ctx.lineTo(textX + textMaxW, lineY2); ctx.stroke();
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.022) + 'px ' + FONT.serif;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+        ctx.fillText(opt.handle, textX + textMaxW, lineY2 + 6);
+      }
+    }
+  },
+  // ── 10: Gradient Mesh ──
+  {
+    name: '그라디언트 메시',
+    variants: [
+      { bg: ['#667EEA','#764BA2'], bg3: '#F093FB', text: '#FFFFFF', sub: '#FFFFFF88', accent: '#FFE066' },
+      { bg: ['#F2994A','#EB5757'], bg3: '#F2C94C', text: '#FFFFFF', sub: '#FFFFFF88', accent: '#FFFFFF' },
+      { bg: ['#11998E','#38EF7D'], bg3: '#0A6B5E', text: '#FFFFFF', sub: '#FFFFFF88', accent: '#F0FFF0' },
+    ],
+    font: FONT.noto,
+    fontWeight: 700,
+    align: 'center',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      // multi-stop gradient
+      const grd = ctx.createLinearGradient(0, 0, w, h);
+      grd.addColorStop(0, v.bg[0]); grd.addColorStop(0.5, v.bg[1]); grd.addColorStop(1, v.bg3);
+      ctx.fillStyle = grd; ctx.fillRect(0, 0, w, h);
+      // radial overlay for mesh feel
+      const r1 = ctx.createRadialGradient(w * 0.2, h * 0.3, 0, w * 0.2, h * 0.3, w * 0.5);
+      r1.addColorStop(0, (v.bg3||v.bg[1]) + '44'); r1.addColorStop(1, 'transparent');
+      ctx.fillStyle = r1; ctx.fillRect(0, 0, w, h);
+      const r2 = ctx.createRadialGradient(w * 0.8, h * 0.7, 0, w * 0.8, h * 0.7, w * 0.4);
+      r2.addColorStop(0, v.bg[0] + '44'); r2.addColorStop(1, 'transparent');
+      ctx.fillStyle = r2; ctx.fillRect(0, 0, w, h);
+      addNoise(ctx, w, h, 0.015);
+      const pad = w * 0.10;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0, 1.05);
+      const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.45, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2;
+      // slight text shadow for readability
+      ctx.shadowColor = 'rgba(0,0,0,0.25)';
+      ctx.shadowBlur = w * 0.02;
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.45, this.font, this.fontWeight, v.text, v.accent, 'center');
+      ctx.shadowBlur = 0;
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '500 ' + Math.round(w * 0.024) + 'px ' + FONT.sans;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w / 2, h - pad);
+      }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
+    }
+  },
+  // ── 11: Paper Cutout ──
+  {
+    name: '종이 질감',
+    variants: [
+      { bg: ['#E8DDD3','#DDD0C4'], text: '#3A3228', sub: '#A89888', accent: '#C44D1A', stripe: '#D4C8BA' },
+      { bg: ['#D3DDE8','#C4D0DD'], text: '#28323A', sub: '#8898A8', accent: '#2255AA', stripe: '#BACCD4' },
+      { bg: ['#DDE8D3','#D0DDC4'], text: '#323A28', sub: '#88A878', accent: '#337722', stripe: '#CAD4BA' },
+    ],
+    font: FONT.serifAlt,
+    fontWeight: 700,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      addNoise(ctx, w, h, 0.035);
+      const pad = w * 0.10;
+      // horizontal ruled lines
+      ctx.strokeStyle = v.stripe;
+      ctx.lineWidth = 1;
+      const ruledStart = pad * 1.5;
+      const ruledGap = h * 0.065;
+      for (let ly = ruledStart; ly < h - pad; ly += ruledGap) {
+        ctx.beginPath(); ctx.moveTo(pad, ly); ctx.lineTo(w - pad, ly); ctx.stroke();
+      }
+      // left margin line
+      ctx.strokeStyle = v.accent + '44';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad * 1.6, pad); ctx.lineTo(pad * 1.6, h - pad); ctx.stroke();
+      // text
+      const textX = pad * 1.8;
+      const textMaxW = w - textX - pad;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, h * 0.55, opt.sizeAdj || 0);
+      const textY = pad * 1.8;
+      drawSegments(ctx, segs, textX, textY, textMaxW, autoSize, autoSize * 1.75, this.font, this.fontWeight, v.text, v.accent, 'left');
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.022) + 'px ' + FONT.serif;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText('— ' + opt.handle, w - pad, h - pad * 0.5);
+      }
+      drawMeta(ctx, w, h, pad, v.sub + '88', opt);
+    }
+  },
+  // ── 12: Glassmorphism ──
+  {
+    name: '글래스모피즘',
+    variants: [
+      { bg: ['#667EEA','#4834D4'], glass: 'rgba(255,255,255,0.12)', text: '#FFFFFF', sub: '#FFFFFF88', accent: '#FFE066', border: 'rgba(255,255,255,0.2)' },
+      { bg: ['#0F0C29','#302B63'], glass: 'rgba(255,255,255,0.08)', text: '#E0E0FF', sub: '#8888BB', accent: '#A29BFE', border: 'rgba(255,255,255,0.12)' },
+      { bg: ['#1A1A2E','#16213E'], glass: 'rgba(255,255,255,0.08)', text: '#E0F0FF', sub: '#6688AA', accent: '#00D2FF', border: 'rgba(255,255,255,0.15)' },
+    ],
+    font: FONT.sans,
+    fontWeight: 600,
+    align: 'center',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      // base gradient
+      const grd = ctx.createLinearGradient(0, 0, w, h);
+      grd.addColorStop(0, v.bg[0]); grd.addColorStop(1, v.bg[1]);
+      ctx.fillStyle = grd; ctx.fillRect(0, 0, w, h);
+      // floating blobs
+      const blob1 = ctx.createRadialGradient(w * 0.3, h * 0.3, 0, w * 0.3, h * 0.3, w * 0.3);
+      blob1.addColorStop(0, v.accent + '22'); blob1.addColorStop(1, 'transparent');
+      ctx.fillStyle = blob1; ctx.fillRect(0, 0, w, h);
+      const blob2 = ctx.createRadialGradient(w * 0.7, h * 0.7, 0, w * 0.7, h * 0.7, w * 0.25);
+      blob2.addColorStop(0, v.bg[0] + '33'); blob2.addColorStop(1, 'transparent');
+      ctx.fillStyle = blob2; ctx.fillRect(0, 0, w, h);
+      // glass card
+      const margin = w * 0.08;
+      const cardX = margin, cardY = margin;
+      const cardW = w - margin * 2, cardH = h - margin * 2;
+      ctx.fillStyle = v.glass;
+      roundRect(ctx, cardX, cardY, cardW, cardH, w * 0.025);
+      ctx.fill();
+      // border
+      ctx.strokeStyle = v.border;
+      ctx.lineWidth = 1;
+      roundRect(ctx, cardX, cardY, cardW, cardH, w * 0.025);
+      ctx.stroke();
+      // text
+      const pad = margin * 2;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0);
+      const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.55, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2;
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.55, this.font, this.fontWeight, v.text, v.accent, 'center');
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.022) + 'px ' + FONT.sans;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w / 2, h - margin * 1.6);
+      }
+      drawMeta(ctx, w, h, margin * 1.5, v.sub, opt);
+    }
+  },
+  // ── 13: Stamp / Seal ──
+  {
+    name: '우표 스탬프',
+    variants: [
+      { bg: ['#FDF8F0','#F8F0E4'], text: '#2A2218', sub: '#B8A890', accent: '#8B0000', border: '#C4B8A0' },
+      { bg: ['#0D1117','#161B22'], text: '#E6EDF3', sub: '#555D66', accent: '#FF6B35', border: '#30363D' },
+      { bg: ['#F0F0FF','#E8E8F8'], text: '#1A1A3A', sub: '#8888AA', accent: '#4400AA', border: '#CCCCEE' },
+    ],
+    font: FONT.serif,
+    fontWeight: 600,
+    align: 'center',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      addNoise(ctx, w, h, 0.02);
+      const pad = w * 0.10;
+      // stamp perforated border (dashed)
+      ctx.setLineDash([w * 0.012, w * 0.008]);
+      ctx.strokeStyle = v.border;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      ctx.setLineDash([]);
+      // inner border
+      const inner = pad * 1.3;
+      ctx.strokeStyle = v.border + '66';
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(inner, inner, w - inner * 2, h - inner * 2);
+      // top label
+      ctx.fillStyle = v.accent;
+      ctx.font = '700 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('TWITSCAN', w / 2, inner + w * 0.015);
+      // separator
+      ctx.strokeStyle = v.accent + '44';
+      ctx.lineWidth = 0.8;
+      const sepY = inner + w * 0.045;
+      ctx.beginPath(); ctx.moveTo(inner + w * 0.05, sepY); ctx.lineTo(w - inner - w * 0.05, sepY); ctx.stroke();
+      // text
+      const textPad = inner + w * 0.03;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - textPad * 2, h * 0.45, opt.sizeAdj || 0);
+      const totalH = getTextHeight(ctx, segs, w - textPad * 2, autoSize, autoSize * 1.65, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2 + w * 0.01;
+      drawSegments(ctx, segs, textPad, textY, w - textPad * 2, autoSize, autoSize * 1.65, this.font, this.fontWeight, v.text, v.accent, 'center');
+      // bottom handle
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.020) + 'px ' + FONT.serif;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w / 2, h - inner - w * 0.01);
+      }
+    }
+  },
+  // ── 14: Magazine Cover ──
+  {
+    name: '매거진 커버',
+    variants: [
+      { bg: ['#000000','#111111'], text: '#FFFFFF', sub: '#888888', accent: '#FF3366', line: '#FF3366' },
+      { bg: ['#FFFFF0','#F8F4E8'], text: '#111111', sub: '#999988', accent: '#E63946', line: '#E63946' },
+      { bg: ['#1B1B2F','#162447'], text: '#E8E8FF', sub: '#5566AA', accent: '#E43F5A', line: '#E43F5A' },
+    ],
+    font: FONT.sansAlt,
+    fontWeight: 900,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      const pad = w * 0.08;
+      // top thick accent bar
+      ctx.fillStyle = v.line;
+      ctx.fillRect(pad, pad, w * 0.25, w * 0.008);
+      // small category label
+      ctx.fillStyle = v.accent;
+      ctx.font = '700 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('INSIGHT', pad, pad + w * 0.02);
+      // text
+      const textY = pad + w * 0.06;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0, 1.1);
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.35, this.font, this.fontWeight, v.text, v.accent, 'left');
+      // bottom bar
+      ctx.fillStyle = v.line;
+      ctx.fillRect(pad, h - pad - w * 0.008, w - pad * 2, w * 0.008);
+      // handle below bar
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.020) + 'px ' + FONT.mono;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w - pad, h - pad + w * 0.03);
+      }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
+    }
+  },
+  // ── 15: Blueprint ──
+  {
+    name: '블루프린트',
+    variants: [
+      { bg: ['#0A2E5C','#0D3B76'], text: '#FFFFFF', sub: '#4A88CC', accent: '#88DDFF', grid: '#1A4A88' },
+      { bg: ['#1A1A2E','#16213E'], text: '#E0E0FF', sub: '#4466AA', accent: '#7AA2F7', grid: '#222255' },
+      { bg: ['#0C2A1A','#104030'], text: '#E0FFE8', sub: '#44AA66', accent: '#66FFAA', grid: '#1A5533' },
+    ],
+    font: FONT.mono,
+    fontWeight: 400,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      // grid lines
+      ctx.strokeStyle = v.grid;
+      ctx.lineWidth = 0.5;
+      const gridSize = w * 0.035;
+      for (let gx = 0; gx < w; gx += gridSize) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += gridSize) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+      const pad = w * 0.09;
+      // crosshair marks at corners
+      const cm = w * 0.025;
+      ctx.strokeStyle = v.accent + '55';
+      ctx.lineWidth = 1;
+      [[pad,pad],[w-pad,pad],[pad,h-pad],[w-pad,h-pad]].forEach(([cx,cy]) => {
+        ctx.beginPath(); ctx.moveTo(cx-cm,cy); ctx.lineTo(cx+cm,cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx,cy-cm); ctx.lineTo(cx,cy+cm); ctx.stroke();
+      });
+      // label
+      ctx.fillStyle = v.accent + '88';
+      ctx.font = '400 ' + Math.round(w * 0.016) + 'px ' + FONT.mono;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('DRAFT // TWITSCAN', pad, pad + w * 0.008);
+      // text
+      const textY = pad + w * 0.04;
+      const textMaxW = w - pad * 2;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, h * 0.55, opt.sizeAdj || 0);
+      drawSegments(ctx, segs, pad, textY, textMaxW, autoSize, autoSize * 1.7, this.font, this.fontWeight, v.text, v.accent, 'left');
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w - pad, h - pad);
+      }
+    }
+  },
+  // ── 16: Retro CRT ──
+  {
+    name: '레트로 CRT',
+    variants: [
+      { bg: ['#0A0A0A','#0D0D0D'], text: '#33FF33', sub: '#1A6B1A', accent: '#66FF66', scanline: '#33FF3308' },
+      { bg: ['#0A0A0A','#0D0D0D'], text: '#FFAA33', sub: '#6B4400', accent: '#FFCC66', scanline: '#FFAA3308' },
+      { bg: ['#0A0A0A','#0D0D0D'], text: '#33CCFF', sub: '#0A4466', accent: '#66EEFF', scanline: '#33CCFF08' },
+    ],
+    font: FONT.mono,
+    fontWeight: 500,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      // scanlines
+      ctx.fillStyle = v.scanline;
+      for (let sy = 0; sy < h; sy += 3) {
+        ctx.fillRect(0, sy, w, 1);
+      }
+      // CRT vignette
+      const vig = ctx.createRadialGradient(w*0.5, h*0.5, w*0.2, w*0.5, h*0.5, w*0.7);
+      vig.addColorStop(0, 'transparent'); vig.addColorStop(1, 'rgba(0,0,0,0.5)');
+      ctx.fillStyle = vig; ctx.fillRect(0,0,w,h);
+      const pad = w * 0.09;
+      // prompt
+      ctx.fillStyle = v.sub;
+      ctx.font = '400 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('> SYSTEM READY', pad, pad);
+      // text with glow
+      const textY = pad + w * 0.045;
+      const textMaxW = w - pad * 2;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, h * 0.55, opt.sizeAdj || 0);
+      ctx.shadowColor = v.text;
+      ctx.shadowBlur = w * 0.015;
+      drawSegments(ctx, segs, pad, textY, textMaxW, autoSize, autoSize * 1.6, this.font, this.fontWeight, v.text, v.accent, 'left');
+      ctx.shadowBlur = 0;
+      // cursor blink
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.018) + 'px ' + FONT.mono;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle + ' _', w - pad, h - pad);
+      }
+    }
+  },
+  // ── 17: Sticky Note ──
+  {
+    name: '포스트잇',
+    variants: [
+      { bg: ['#FFEF82','#FFE94A'], text: '#333300', sub: '#99881A', accent: '#CC6600', shadow: 'rgba(0,0,0,0.1)' },
+      { bg: ['#FF9EC6','#FF7EB3'], text: '#4A0028', sub: '#AA3366', accent: '#880044', shadow: 'rgba(0,0,0,0.1)' },
+      { bg: ['#82EFFF','#4ADEFF'], text: '#003344', sub: '#1A7788', accent: '#006688', shadow: 'rgba(0,0,0,0.1)' },
+      { bg: ['#B4FF82','#96FF4A'], text: '#1A3300', sub: '#448811', accent: '#336600', shadow: 'rgba(0,0,0,0.1)' },
+    ],
+    font: FONT.sans,
+    fontWeight: 600,
+    align: 'left',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      // background
+      ctx.fillStyle = '#F0EDE5';
+      ctx.fillRect(0, 0, w, h);
+      // sticky note with shadow
+      const margin = w * 0.12;
+      const nw = w - margin * 2, nh = h - margin * 2;
+      // shadow
+      ctx.fillStyle = v.shadow;
+      ctx.fillRect(margin + 4, margin + 6, nw, nh);
+      // note
+      const grd = ctx.createLinearGradient(margin, margin, margin, margin + nh);
+      grd.addColorStop(0, v.bg[0]); grd.addColorStop(1, v.bg[1]);
+      ctx.fillStyle = grd;
+      ctx.fillRect(margin, margin, nw, nh);
+      // slight fold at bottom-right
+      ctx.fillStyle = 'rgba(0,0,0,0.05)';
+      ctx.beginPath();
+      ctx.moveTo(margin + nw - w*0.06, margin + nh);
+      ctx.lineTo(margin + nw, margin + nh - w*0.06);
+      ctx.lineTo(margin + nw, margin + nh);
+      ctx.closePath();
+      ctx.fill();
+      // text inside note
+      const innerPad = w * 0.06;
+      const textX = margin + innerPad;
+      const textMaxW = nw - innerPad * 2;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, textMaxW, nh * 0.6, opt.sizeAdj || 0);
+      const textY = margin + innerPad;
+      drawSegments(ctx, segs, textX, textY, textMaxW, autoSize, autoSize * 1.6, this.font, this.fontWeight, v.text, v.accent, 'left');
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.020) + 'px ' + FONT.sans;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText('— ' + opt.handle, margin + nw - innerPad, margin + nh - innerPad * 0.6);
+      }
+    }
+  },
+  // ── 18: Duotone ──
+  {
+    name: '듀오톤',
+    variants: [
+      { bg: ['#FF6B6B','#4834D4'], text: '#FFFFFF', sub: '#FFFFFF88', accent: '#FFE66D' },
+      { bg: ['#6C5CE7','#00B894'], text: '#FFFFFF', sub: '#FFFFFF88', accent: '#FFEAA7' },
+      { bg: ['#E17055','#0984E3'], text: '#FFFFFF', sub: '#FFFFFF88', accent: '#FFFFFF' },
+    ],
+    font: FONT.noto,
+    fontWeight: 900,
+    align: 'center',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      // split background diagonally
+      ctx.fillStyle = v.bg[0];
+      ctx.fillRect(0, 0, w, h);
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.35);
+      ctx.lineTo(w, h * 0.55);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fillStyle = v.bg[1];
+      ctx.fill();
+      // blend zone
+      const blendGrd = ctx.createLinearGradient(0, h*0.35, 0, h*0.55);
+      blendGrd.addColorStop(0, v.bg[0] + '88'); blendGrd.addColorStop(1, 'transparent');
+      ctx.fillStyle = blendGrd;
+      ctx.fillRect(0, h*0.3, w, h*0.3);
+      addNoise(ctx, w, h, 0.012);
+      const pad = w * 0.10;
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.50, opt.sizeAdj || 0, 1.08);
+      const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.4, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.2)';
+      ctx.shadowBlur = w * 0.015;
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.4, this.font, this.fontWeight, v.text, v.accent, 'center');
+      ctx.shadowBlur = 0;
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '500 ' + Math.round(w * 0.024) + 'px ' + FONT.sans;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w / 2, h - pad);
+      }
+      drawMeta(ctx, w, h, pad, v.sub, opt);
+    }
+  },
+  // ── 19: Minimal Line ──
+  {
+    name: '미니멀 라인',
+    variants: [
+      { bg: ['#FFFFFF','#FAFAFA'], text: '#111111', sub: '#CCCCCC', accent: '#111111', line: '#111111' },
+      { bg: ['#111111','#1A1A1A'], text: '#F0F0F0', sub: '#444444', accent: '#F0F0F0', line: '#F0F0F0' },
+      { bg: ['#F5F0EB','#EDE5DD'], text: '#2A2520', sub: '#BEB5A8', accent: '#2A2520', line: '#2A2520' },
+    ],
+    font: FONT.serif,
+    fontWeight: 400,
+    align: 'center',
+    render(ctx, w, h, segs, opt) {
+      const v = this.variants[opt.variant || 0];
+      fillBg(ctx, w, h, v.bg);
+      const pad = w * 0.12;
+      // top line
+      ctx.strokeStyle = v.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(w * 0.35, pad); ctx.lineTo(w * 0.65, pad); ctx.stroke();
+      // bottom line
+      ctx.beginPath(); ctx.moveTo(w * 0.35, h - pad); ctx.lineTo(w * 0.65, h - pad); ctx.stroke();
+      // text centered
+      const autoSize = calcAutoSize(ctx, segs, this.font, this.fontWeight, w - pad * 2, h * 0.55, opt.sizeAdj || 0);
+      const totalH = getTextHeight(ctx, segs, w - pad * 2, autoSize, autoSize * 1.85, this.font, this.fontWeight);
+      const textY = (h - totalH) / 2;
+      drawSegments(ctx, segs, pad, textY, w - pad * 2, autoSize, autoSize * 1.85, this.font, this.fontWeight, v.text, v.accent, 'center');
+      // handle
+      if (opt.handle) {
+        ctx.fillStyle = v.sub;
+        ctx.font = '400 ' + Math.round(w * 0.020) + 'px ' + FONT.sans;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(opt.handle, w / 2, h - pad + w * 0.04);
+      }
+    }
+  },
+];
+// ══════════════════════════════════════════════════
+
+// Parse **bold** markdown
+function parseSegments(text) {
+  const segs = [];
+  const re = /\*\*(.+?)\*\*/g;
+  let last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) segs.push({ text: text.slice(last, m.index), bold: false });
+    segs.push({ text: m[1], bold: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) segs.push({ text: text.slice(last), bold: false });
+  if (segs.length === 0) segs.push({ text, bold: false });
+  return segs;
+}
+
+// Korean josa check
+const JOSA = new Set('은는이가을를의에도로와과만부터까지서고라며면서나든'.split(''));
+function isJosa(ch) { return JOSA.has(ch); }
+
+// Word-wrap with Korean awareness
+function wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight) {
+  const lines = []; // each line: [{text,bold}...]
+  let curLine = [];
+  let curW = 0;
+
+  function measureSeg(text, bold) {
+    ctx.font = `${bold ? Math.min(fontWeight + 200, 900) : fontWeight} ${fontSize}px ${fontFamily}`;
+    return ctx.measureText(text).width;
+  }
+
+  // Flatten segments into characters with bold info, respecting \n
+  const chars = [];
+  for (const seg of segs) {
+    for (const ch of [...seg.text]) {
+      chars.push({ ch, bold: seg.bold });
+    }
+  }
+
+  let wordBuf = [];
+  let wordW = 0;
+
+  function flushWord() {
+    if (wordBuf.length === 0) return;
+    const wStr = wordBuf.map(c => c.ch).join('');
+    if (curW + wordW > maxW && curLine.length > 0) {
+      lines.push(curLine);
+      curLine = [];
+      curW = 0;
+    }
+    // Merge into curLine
+    let lastSeg = curLine[curLine.length - 1];
+    for (const c of wordBuf) {
+      if (lastSeg && lastSeg.bold === c.bold) {
+        lastSeg.text += c.ch;
+      } else {
+        lastSeg = { text: c.ch, bold: c.bold };
+        curLine.push(lastSeg);
+      }
+    }
+    curW += wordW;
+    wordBuf = [];
+    wordW = 0;
+  }
+
+  for (let i = 0; i < chars.length; i++) {
+    const { ch, bold } = chars[i];
+    if (ch === '\n') {
+      flushWord();
+      lines.push(curLine);
+      curLine = [];
+      curW = 0;
+      continue;
+    }
+    const chW = measureSeg(ch, bold);
+    if (ch === ' ') {
+      flushWord();
+      // add space
+      let lastSeg = curLine[curLine.length - 1];
+      if (lastSeg && lastSeg.bold === bold) { lastSeg.text += ' '; }
+      else { curLine.push({ text: ' ', bold }); }
+      curW += chW;
+    } else {
+      wordBuf.push({ ch, bold });
+      wordW += chW;
+      // if single word exceeds line, force break
+      if (wordW > maxW) {
+        flushWord();
+      }
+    }
+  }
+  flushWord();
+  if (curLine.length > 0) lines.push(curLine);
+  return lines;
+}
+
+// Calculate auto font size
+function calcAutoSize(ctx, segs, fontFamily, fontWeight, maxW, maxH, sizeAdj, scale) {
+  scale = scale || 1;
+  const flatText = segs.map(s => s.text).join('');
+  const charCount = [...flatText].length;
+  // Base size from shorter dimension to prevent overflow on wide aspect ratios
+  const ref = Math.min(maxW, maxH * 1.2);
+  let base;
+  if (charCount <= 20) base = ref * 0.11 * scale;
+  else if (charCount <= 50) base = ref * 0.075 * scale;
+  else if (charCount <= 100) base = ref * 0.055 * scale;
+  else base = ref * 0.042 * scale;
+  base = Math.max(14, Math.min(base + sizeAdj * 2, maxW * 0.12));
+  // Iteratively shrink to fit height
+  for (let tries = 0; tries < 10; tries++) {
+    const lineH = base * 1.65;
+    const lines = wrapSegments(ctx, segs, maxW, base, lineH, fontFamily, fontWeight);
+    const totalH = lines.length * lineH;
+    if (totalH <= maxH || base <= 14) break;
+    base = Math.max(14, base * 0.88);
+  }
+  return Math.round(base);
+}
+
+function getTextHeight(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight) {
+  const lines = wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight);
+  return lines.length * lineH;
+}
+
+// Draw text segments
+function drawSegments(ctx, segs, x, y, maxW, fontSize, lineH, fontFamily, fontWeight, textColor, accentColor, align, emphStyle) {
+  const lines = wrapSegments(ctx, segs, maxW, fontSize, lineH, fontFamily, fontWeight);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left'; // always draw left-aligned, we handle alignment via dx offset
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li];
+    // measure total line width for alignment
+    let totalW = 0;
+    for (const seg of line) {
+      ctx.font = `${seg.bold ? Math.min(fontWeight + 200, 900) : fontWeight} ${fontSize}px ${fontFamily}`;
+      totalW += ctx.measureText(seg.text).width;
+    }
+    let dx = x;
+    if (align === 'center') dx = x + (maxW - totalW) / 2;
+    else if (align === 'right') dx = x + maxW - totalW;
+    const lineY = y + li * lineH;
+    for (const seg of line) {
+      const w = fontWeight;
+      const bw = Math.min(w + 200, 900);
+      ctx.font = `${seg.bold ? bw : w} ${fontSize}px ${fontFamily}`;
+      const segW = ctx.measureText(seg.text).width;
+      if (seg.bold) {
+        if (emphStyle === 'underline') {
+          ctx.fillStyle = textColor;
+          ctx.fillText(seg.text, dx, lineY);
+          ctx.fillStyle = accentColor + '55';
+          ctx.fillRect(dx, lineY + fontSize * 0.92, segW, fontSize * 0.12);
+        } else {
+          ctx.fillStyle = accentColor;
+          ctx.fillText(seg.text, dx, lineY);
+        }
+      } else {
+        ctx.fillStyle = textColor;
+        ctx.fillText(seg.text, dx, lineY);
+      }
+      dx += segW;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════
+// 4. CANVAS HELPERS
+// ══════════════════════════════════════════════════
+function fillBg(ctx, w, h, colors) {
+  const grd = ctx.createLinearGradient(0, 0, w * 0.2, h);
+  grd.addColorStop(0, colors[0]); grd.addColorStop(1, colors[1]);
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function addNoise(ctx, w, h, opacity) {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 255 * opacity;
+    d[i] += n; d[i+1] += n; d[i+2] += n;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+function drawMeta(ctx, w, h, pad, color, opt) {
+  const footerY = h - pad * 0.35;
+  if (opt.showDate) {
+    const now = new Date();
+    const ds = now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0');
+    ctx.fillStyle = color;
+    ctx.font = `400 ${Math.round(w * 0.020)}px ${FONT.mono}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(ds, pad, footerY);
+  }
+  {
+    // Watermark always shown
+    // Diamond + brand as a refined signature
+    const sz = Math.round(w * 0.016);
+    const brandX = w - pad;
+    ctx.fillStyle = color;
+    ctx.font = `500 ${sz}px ${FONT.mono}`;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    const txt = 'TwitScan';
+    ctx.fillText(txt, brandX, footerY);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// 5. APP STATE & UI
+// ══════════════════════════════════════════════════
+const ASPECTS = [
+  { id: '16:9', w: 16, h: 9 },
+  { id: '1:1', w: 1, h: 1 },
+  { id: '4:5', w: 4, h: 5 },
+];
+
+const state = {
+  aspect: '16:9',
+  showDate: true,
+  watermark: true,
+  // modal
+  activePreset: -1,
+  variant: 0,
+  sizeAdj: 6,
+};
+
+const DEFAULT_TEXT = '저는 **3년간** 트위터를 키우면서\n가장 후회하는 **실수 3가지**가 있습니다.\n1. 텍스트만 올린 것\n2. 답글에 반응 안 한 것\n3. 남의 글에 인용RT만 한 것\n지금 다시 시작한다면 완전히 다르게 할 거예요.\n여러분은 트위터 운영하면서 가장 큰 실수가 뭐였나요?\n#해시태그';
+
+// DOM
+const $text = document.getElementById('tweetText');
+const $name = document.getElementById('userName');
+const $handle = document.getElementById('userHandle');
+const $charCount = document.getElementById('charCount');
+const $grid = document.getElementById('previewGrid');
+const $modal = document.getElementById('modalOverlay');
+const $modalTitle = document.getElementById('modalTitle');
+const $modalCanvas = document.getElementById('modalCanvas');
+const $modalClose = document.getElementById('modalClose');
+const $variantChips = document.getElementById('variantChips');
+const $modalFontSize = document.getElementById('modalFontSize');
+const $modalSizeVal = document.getElementById('modalSizeVal');
+const $downloadBtn = document.getElementById('downloadBtn');
+const $copyBtn = document.getElementById('copyBtn');
+const $toast = document.getElementById('toast');
+const $aspectChips = document.getElementById('aspectChips');
+
+// Prefill
+$text.value = DEFAULT_TEXT;
+
+// Aspect chips
+ASPECTS.forEach(a => {
+  const el = document.createElement('div');
+  el.className = 'chip' + (a.id === state.aspect ? ' active' : '');
+  el.textContent = a.id;
+  el.onclick = () => {
+    state.aspect = a.id;
+    $aspectChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderAll();
+  };
+  $aspectChips.appendChild(el);
+});
+
+// Toggles
+document.getElementById('dateToggle').onclick = function() {
+  this.classList.toggle('on');
+  state.showDate = this.classList.contains('on');
+  renderAll();
+};
+
+// Text events
+$text.oninput = () => { updateCharCount(); renderAll(); updateScore(); };
+$name.oninput = renderAll;
+$handle.oninput = renderAll;
+function updateCharCount() {
+  const len = [...$text.value].length;
+  $charCount.textContent = len + '자';
+}
+updateCharCount();
+
+// ══════════════════════════════════════════════════
+// 6. RENDERING
+// ══════════════════════════════════════════════════
+const BASE_W = 1080;
+const previewCanvases = [];
+
+function getOpt(variantOverride, sizeAdjOverride) {
+  return {
+    name: $name.value || '',
+    handle: $handle.value || '',
+    showDate: state.showDate,
+    watermark: true,
+    variant: variantOverride != null ? variantOverride : 0,
+    sizeAdj: sizeAdjOverride != null ? sizeAdjOverride : 6,
+  };
+}
+
+function getAspect() { return ASPECTS.find(a => a.id === state.aspect); }
+
+function initGrid() {
+  $grid.innerHTML = '';
+  previewCanvases.length = 0;
+  PRESETS.forEach((preset, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'card-wrap';
+    wrap.style.animationDelay = (0.3 + i * 0.07) + 's';
+    wrap.onclick = () => openModal(i);
+    const cvs = document.createElement('canvas');
+    wrap.appendChild(cvs);
+    const label = document.createElement('div');
+    label.className = 'card-label';
+    label.textContent = preset.name;
+    wrap.appendChild(label);
+    $grid.appendChild(wrap);
+    previewCanvases.push(cvs);
+  });
+}
+
+function truncateForPreview(text) {
+  const lines = text.split('\n').filter(l => l.trim().length > 0);
+  if (lines.length <= 2) return text;
+  return lines.slice(0, 2).join('\n') + '\n…';
+}
+
+function renderPreset(cvs, presetIdx, scale, opt, isPreview) {
+  const preset = PRESETS[presetIdx];
+  const aspect = getAspect();
+  const w = Math.round(BASE_W * scale);
+  const h = Math.round(w * aspect.h / aspect.w);
+  cvs.width = w;
+  cvs.height = h;
+  const ctx = cvs.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  const fullText = $text.value || DEFAULT_TEXT;
+  const text = isPreview ? truncateForPreview(fullText) : fullText;
+  const segs = parseSegments(text);
+  preset.render(ctx, w, h, segs, opt);
+}
+
+function renderAll() {
+  const aspect = getAspect();
+  PRESETS.forEach((_, i) => {
+    const cvs = previewCanvases[i];
+    if (!cvs) return;
+    // Preview at 0.5x for perf, truncated text
+    renderPreset(cvs, i, 0.5, getOpt(0, 6), true);
+    // Set display size
+    cvs.style.width = '100%';
+    cvs.style.height = 'auto';
+  });
+  // Also update modal if open
+  if (state.activePreset >= 0 && $modal.classList.contains('show')) {
+    renderModal();
+  }
+}
+
+// ══════════════════════════════════════════════════
+// 7. MODAL
+// ══════════════════════════════════════════════════
+function openModal(idx) {
+  state.activePreset = idx;
+  state.variant = 0;
+  state.sizeAdj = 6;
+  $modalFontSize.value = 6;
+  $modalSizeVal.textContent = '±0';
+  const preset = PRESETS[idx];
+  $modalTitle.textContent = preset.name;
+  // variant chips
+  $variantChips.innerHTML = '';
+  preset.variants.forEach((v, vi) => {
+    const el = document.createElement('div');
+    el.className = 'chip' + (vi === 0 ? ' active' : '');
+    const bgColor = v.bg[0];
+    el.style.background = bgColor;
+    el.style.color = v.text;
+    el.style.borderColor = bgColor;
+    el.style.minWidth = '36px';
+    el.style.textAlign = 'center';
+    el.textContent = String(vi + 1);
+    el.onclick = () => {
+      state.variant = vi;
+      $variantChips.querySelectorAll('.chip').forEach(c => {
+        c.classList.remove('active');
+        c.style.borderColor = c.style.background;
+      });
+      el.classList.add('active');
+      el.style.borderColor = 'var(--accent)';
+      renderModal();
+    };
+    $variantChips.appendChild(el);
+  });
+  renderModal();
+  $modal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  $modal.classList.remove('show');
+  state.activePreset = -1;
+  document.body.style.overflow = '';
+}
+
+function renderModal() {
+  if (state.activePreset < 0) return;
+  renderPreset($modalCanvas, state.activePreset, 1, getOpt(state.variant, state.sizeAdj), true);
+  $modalCanvas.style.maxWidth = '100%';
+  $modalCanvas.style.height = 'auto';
+}
+
+$modalClose.onclick = closeModal;
+$modal.onclick = (e) => { if (e.target === $modal) closeModal(); };
+$modalFontSize.oninput = () => {
+  state.sizeAdj = parseInt($modalFontSize.value);
+  const diff = state.sizeAdj - 6;
+  $modalSizeVal.textContent = (diff > 0 ? '+' : diff < 0 ? '' : '±') + diff;
+  renderModal();
+};
+
+// Toast
+function showToast(msg) {
+  $toast.textContent = msg;
+  $toast.classList.add('show');
+  setTimeout(() => $toast.classList.remove('show'), 2000);
+}
+
+// ══════════════════════════════════════════════════
+// 8. CONFETTI SYSTEM
+// ══════════════════════════════════════════════════
+const $confetti = document.getElementById('confettiCanvas');
+const confCtx = $confetti.getContext('2d');
+const CONFETTI_COLORS = ['#C44D1A','#FF6B3D','#FFB088','#2563EB','#7C6CF0','#4ADE80','#FBBF24','#F472B6'];
+
+function launchConfetti() {
+  $confetti.style.display = 'block';
+  $confetti.width = window.innerWidth;
+  $confetti.height = window.innerHeight;
+  const particles = [];
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 200,
+      y: window.innerHeight * 0.5,
+      vx: (Math.random() - 0.5) * 18,
+      vy: -Math.random() * 16 - 6,
+      w: Math.random() * 8 + 4,
+      h: Math.random() * 6 + 3,
+      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+      rot: Math.random() * 360,
+      rv: (Math.random() - 0.5) * 14,
+      life: 1,
+    });
+  }
+  let frame = 0;
+  function tick() {
+    confCtx.clearRect(0, 0, $confetti.width, $confetti.height);
+    let alive = false;
+    for (const p of particles) {
+      p.x += p.vx;
+      p.vy += 0.4;
+      p.y += p.vy;
+      p.rot += p.rv;
+      p.life -= 0.012;
+      if (p.life <= 0) continue;
+      alive = true;
+      confCtx.save();
+      confCtx.translate(p.x, p.y);
+      confCtx.rotate(p.rot * Math.PI / 180);
+      confCtx.globalAlpha = Math.min(p.life * 2, 1);
+      confCtx.fillStyle = p.color;
+      confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      confCtx.restore();
+    }
+    frame++;
+    if (alive && frame < 180) requestAnimationFrame(tick);
+    else { confCtx.clearRect(0,0,$confetti.width,$confetti.height); $confetti.style.display='none'; }
+  }
+  requestAnimationFrame(tick);
+}
+
+// ══════════════════════════════════════════════════
+// 9. EXPORT (with confetti)
+// ══════════════════════════════════════════════════
+$downloadBtn.onclick = () => {
+  if (state.activePreset < 0) return;
+  const cvs = document.createElement('canvas');
+  renderPreset(cvs, state.activePreset, 2, getOpt(state.variant, state.sizeAdj), true);
+  const link = document.createElement('a');
+  link.download = 'twitscan-' + PRESETS[state.activePreset].name + '.png';
+  link.href = cvs.toDataURL('image/png');
+  link.click();
+  // Celebration
+  launchConfetti();
+  $downloadBtn.textContent = '✨ 완성!';
+  showToast('✨ 이미지가 완성되었습니다');
+  setTimeout(() => { $downloadBtn.textContent = '📥 PNG 다운로드'; }, 2000);
+};
+
+$copyBtn.onclick = async () => {
+  if (state.activePreset < 0) return;
+  try {
+    const cvs = document.createElement('canvas');
+    renderPreset(cvs, state.activePreset, 2, getOpt(state.variant, state.sizeAdj), true);
+    const blob = await new Promise(r => cvs.toBlob(r, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    launchConfetti();
+    $copyBtn.textContent = '✨ 복사됨!';
+    showToast('✨ 클립보드에 복사됨 — 바로 붙여넣기 하세요');
+    setTimeout(() => { $copyBtn.textContent = '📋 클립보드 복사'; }, 2000);
+  } catch (e) {
+    showToast('⚠️ 복사 실패 — PNG 다운로드를 이용하세요');
+  }
+};
+
+// Keyboard
+document.onkeydown = (e) => { if (e.key === 'Escape') closeModal(); };
+
+// ══════════════════════════════════════════════════
+// 10. TWEET SCORE ENGINE (realtime)
+// ══════════════════════════════════════════════════
+const $scoreBar = document.getElementById('scoreBar');
+const $sNum = document.getElementById('sNum');
+const $sRing = document.getElementById('sRing');
+const $sGrade = document.getElementById('sGrade');
+const $sBars = document.getElementById('sBars');
+const $sTips = document.getElementById('sTips');
+const $sAlgo = document.getElementById('sAlgo');
+
+const scoreOpts = { image: false, geulka: true, video: false, thread: false, poll: false };
+document.querySelectorAll('.a-opt').forEach(el => {
+  el.onclick = () => {
+    const key = el.dataset.sopt;
+    if (key === 'video' && scoreOpts.image) { scoreOpts.image = false; document.querySelector('.a-opt[data-sopt="image"]').classList.remove('active'); }
+    if (key === 'image' && scoreOpts.video) { scoreOpts.video = false; document.querySelector('.a-opt[data-sopt="video"]').classList.remove('active'); }
+    // card image and regular image are the same for scoring
+    if (key === 'geulka' && scoreOpts.image) { scoreOpts.image = false; document.querySelector('.a-opt[data-sopt="image"]').classList.remove('active'); }
+    if (key === 'image' && scoreOpts.geulka) { scoreOpts.geulka = false; document.querySelector('.a-opt[data-sopt="geulka"]').classList.remove('active'); }
+    scoreOpts[key] = !scoreOpts[key];
+    el.classList.toggle('active', scoreOpts[key]);
+    updateScore();
+  };
+});
+
+function analyzeForScore(text) {
+  const t = text.trim();
+  if (!t) return null;
+  const len = [...t].length;
+  const allLines = t.split('\n');
+  const nonEmpty = allLines.filter(l => l.trim().length > 0);
+  const lineBreaks = nonEmpty.length - 1;
+  const hashtagCount = (t.match(/#\S+/g) || []).length;
+  const mentionCount = (t.match(/@\S+/g) || []).length;
+  const hasQuestion = /[?？]/.test(t);
+  const hasExcl = /[!！]/.test(t);
+  const hasUrl = /https?:\/\/\S+/.test(t);
+  const hasList = /^[\d•\-·▪①②③]/m.test(t) || /\n[\d•\-·▪]/m.test(t);
+  const koreanR = ((t.match(/[\uAC00-\uD7AF]/g) || []).length) / Math.max(len, 1);
+  const isKR = koreanR > 0.2;
+  const hasNum = /\d+/.test(t);
+  const hasPersonal = /제가|저는|나는|내가|저의|나의/.test(t);
+  const hasCTA = /여러분|당신|어떻게 생각|의견|경험|해보신|해봤|있으신|있나요|인가요|일까요|할까요|볼까요/.test(t);
+  const hasValue = /방법|팁|비결|노하우|꿀팁|정리|요약|배운|깨달|알게|발견|비밀|진실|실수|후회/.test(t);
+  const hasStrong = /모두|전부|항상|절대|가장|최고|최악|무조건|반드시|꼭/.test(t);
+  const hasBait = /팔로우|좋아요 눌러|RT 해|공유 해|리트윗 해|선팔/.test(t);
+  const hasCuriosity = /경험|이야기|고백|실화|비하인드|솔직히|사실은|아무도/.test(t);
+  const hasMedia = scoreOpts.image || scoreOpts.geulka || scoreOpts.video;
+
+  const scores = {};
+
+  // Length
+  if (len >= 80 && len <= 200) scores.length = 100;
+  else if (len >= 60 && len <= 240) scores.length = 75;
+  else if (len >= 40 && len <= 260) scores.length = 55;
+  else if (len >= 20 && len <= 280) scores.length = 35;
+  else if (len > 280) scores.length = 10;
+  else scores.length = 20;
+
+  // Structure
+  let st = 20;
+  if (lineBreaks >= 1) st += 15; if (lineBreaks >= 2) st += 15; if (lineBreaks >= 3) st += 10;
+  if (hasList) st += 20; if (hasNum && hasList) st += 10;
+  if (len > 80 && lineBreaks === 0) st -= 10;
+  scores.structure = Math.min(100, Math.max(0, st));
+
+  // Hook
+  let hk = 10;
+  if (hasQuestion) hk += 30; if (hasCTA) hk += 25; if (scoreOpts.poll) hk += 20;
+  if (hasExcl) hk += 5; if (hasStrong) hk += 10;
+  scores.hook = Math.min(100, Math.max(0, hk));
+
+  // Media
+  if (scoreOpts.video) scores.media = 95;
+  else if (scoreOpts.image || scoreOpts.geulka) scores.media = 85;
+  else if (scoreOpts.thread) scores.media = 70;
+  else if (scoreOpts.poll) scores.media = 50;
+  else scores.media = 5;
+
+  // Shareability
+  let sh = 15;
+  if (hasValue) sh += 25; if (hasNum) sh += 10; if (hasList) sh += 15;
+  if (hasPersonal) sh += 10; if (len >= 80) sh += 10; if (hasMedia || scoreOpts.thread) sh += 10;
+  scores.share = Math.min(100, Math.max(0, sh));
+
+  // Curiosity
+  let cu = 15;
+  if (hasPersonal) cu += 20; if (hasCuriosity) cu += 20; if (hasStrong) cu += 10;
+  if (scoreOpts.thread) cu += 15; if (len >= 100 && lineBreaks >= 1) cu += 10;
+  scores.curiosity = Math.min(100, Math.max(0, cu));
+
+  // Penalties
+  let pen = 0; const penR = [];
+  if (hashtagCount > 3) { pen += 12; penR.push('해시태그 과다'); }
+  if (mentionCount > 3) { pen += 8; penR.push('멘션 과다'); }
+  if (len > 280) { pen += 20; penR.push('280자 초과'); }
+  if (len < 15) { pen += 12; penR.push('너무 짧음'); }
+  if (hasUrl) { pen += 8; penR.push('외부 링크'); }
+  if (hasBait) { pen += 15; penR.push('engagement bait'); }
+
+  const keys = ['length','structure','hook','media','share','curiosity'];
+  const avg = keys.reduce((s,k) => s + scores[k], 0) / keys.length;
+  let finalScore = Math.max(0, Math.min(100, Math.round(avg) - pen));
+
+  // Tips
+  const tips = [];
+  if (scores.length >= 75) tips.push({t:'g',m:'글자 수 ' + len + '자 — 최적 범위',d:'80~200자가 타임라인에서 가장 잘 먹힙니다. 너무 짧으면 스크롤에 묻히고, 너무 길면 "더 보기"에 가려져서 사람들이 안 읽어요.'});
+  if (hasQuestion) tips.push({t:'g',m:'질문형 — 답글 유도에 효과적',d:'질문이 있으면 사람들이 답글을 달게 됩니다. X에서는 좋아요보다 답글이 노출에 훨씬 큰 영향을 주기 때문에, 질문 하나만 넣어도 도달 범위가 확 넓어져요.\n📊 참고: 답글 가중치 13.5 vs 좋아요 0.5 (27배 차이)'});
+  if (hasList) tips.push({t:'g',m:'리스트 구조 — 가독성과 저장 가치 ↑',d:'번호나 불릿으로 정리된 글은 "나중에 다시 보자"는 생각이 들어서 북마크와 리트윗이 늘어나요.\n📊 참고: 북마크 가중치 10.0 / 리트윗 가중치 20.0'});
+  if (lineBreaks >= 2) tips.push({t:'g',m:'줄바꿈 — 시각적 구조가 좋음',d:'줄바꿈이 있으면 타임라인에서 트윗이 더 넓은 공간을 차지하고, 스크롤을 멈추게 만들어요. 멈추는 시간이 길수록 X가 이 트윗을 더 많은 사람에게 보여줍니다.'});
+  if (scoreOpts.geulka) tips.push({t:'g',m:'카드 이미지 — 타임라인에서 눈에 띔',d:'이미지가 있으면 피드에서 3~4배 더 넓은 영역을 차지해요. X는 이미지가 있는 트윗을 텍스트만 있는 것보다 훨씬 많이 노출시킵니다.\n📊 참고: 미디어 부스트 = score × (1 + 미디어 수)'});
+  if (hasPersonal) tips.push({t:'g',m:'1인칭 경험담 — 호기심 유발',d:'"이 사람 뭐 하는 사람이지?" 하고 프로필을 클릭하게 만들어요. 프로필 클릭은 X에서 노출을 크게 늘려주는 행동 중 하나입니다.\n📊 참고: 프로필 클릭 가중치 12.0 (좋아요의 24배)'});
+  if (hasValue) tips.push({t:'g',m:'가치 키워드 — 공유하고 싶은 콘텐츠',d:'"방법", "팁", "정리" 같은 키워드가 있으면 사람들이 "이건 저장해야 해"라고 느껴요. 리트윗과 북마크가 늘어납니다.\n📊 참고: 리트윗 가중치 20.0 / 북마크 10.0'});
+  if (!hasQuestion && !hasCTA) tips.push({t:'w',m:'질문 추가 추천 — 답글 유도',d:'"여러분은 어떻게 생각하세요?" 한 줄이면 충분해요. 답글이 달리기 시작하면 X가 이 트윗을 더 많은 사람의 타임라인에 밀어줍니다.\n📊 참고: 답글 가중치 13.5 / 내가 답글에 응답하면 75.0'});
+  if (!hasMedia && !scoreOpts.thread) tips.push({t:'w',m:'미디어 없음 — 이미지나 영상을 첨부하세요',d:'텍스트만 있는 트윗은 피드에서 금방 지나가요. 이미지 하나만 넣어도 눈에 띄는 면적이 3~4배 커지고, 멈춰서 읽을 확률이 훨씬 올라갑니다.\n📊 참고: 미디어 부스트 = score × 2'});
+  if (len > 80 && lineBreaks === 0) tips.push({t:'w',m:'줄바꿈 없음 — 가독성 개선 가능',d:'긴 글이 한 덩어리로 보이면 읽기 싫어져요. 2~3곳만 줄바꿈하면 읽는 시간이 늘어나고, 그만큼 노출도 올라갑니다.'});
+  if (hashtagCount === 0 && isKR) tips.push({t:'w',m:'해시태그 1~2개 추천',d:'해시태그는 검색으로 새로운 사람에게 노출되는 통로예요. 1~2개가 적당하고, 3개 넘으면 스팸처럼 보일 수 있어요.'});
+  penR.forEach(r => tips.push({t:'b',m:r,d:'이런 요소가 있으면 X가 이 트윗의 노출을 줄입니다. 사람들이 "관심 없음"이나 "신고"를 누를 확률이 높아지고, 한 번 그러면 회복이 어려워요.\n📊 참고: 부정 피드백 -74.0 / 신고 -369.0'}));
+
+  // Algo advice
+  const algoTips = [];
+  algoTips.push('달린 답글에 직접 대댓글을 달면 노출이 폭발적으로 늘어남 (가중치 75.0)');
+  algoTips.push('올린 후 30분이 승부처 — 이때 반응이 많을수록 더 많은 사람에게 퍼짐');
+  if (hasQuestion) algoTips.push('질문 덕분에 답글이 유도되는 구조 👍 답글에 바로 반응하세요 (답글 13.5 → 응답 75.0)');
+
+  return { scores, finalScore, tips, algoTips, keys };
+}
+
+function updateScore() {
+  const text = $text.value;
+  if (!text.trim() || [...text.trim()].length < 5) {
+    $scoreBar.style.display = 'none';
+    return;
+  }
+  $scoreBar.style.display = 'block';
+  const result = analyzeForScore(text);
+  if (!result) return;
+  const { scores, finalScore, tips, algoTips } = result;
+
+  // Ring animation
+  const circumference = 2 * Math.PI * 52; // r=52
+  const offset = circumference - (finalScore / 100) * circumference;
+  const color = finalScore >= 70 ? '#2E7D32' : finalScore >= 40 ? '#F57F17' : '#C62828';
+  $sRing.style.strokeDasharray = circumference;
+  $sRing.style.strokeDashoffset = offset;
+  $sRing.style.stroke = color;
+
+  // Score number
+  $sNum.textContent = finalScore;
+  $sNum.style.color = color;
+
+  // Grade pill
+  let gText, gClass;
+  if (finalScore >= 80) { gText = '🔥 매우 높은 노출 예상'; gClass = 'high'; }
+  else if (finalScore >= 60) { gText = '✨ 좋은 노출 예상'; gClass = 'high'; }
+  else if (finalScore >= 40) { gText = '👀 보통 수준'; gClass = 'mid'; }
+  else { gText = '💤 개선이 필요합니다'; gClass = 'low'; }
+  $sGrade.textContent = gText;
+  $sGrade.className = 'score-grade ' + gClass;
+
+  // 6 metric bars
+  const barData = [
+    { name: '길이', key: 'length', color: '#C44D1A' },
+    { name: '구조', key: 'structure', color: '#2563EB' },
+    { name: '대화', key: 'hook', color: '#4CAF50' },
+    { name: '미디어', key: 'media', color: '#FFC107' },
+    { name: '공유', key: 'share', color: '#E17055' },
+    { name: '호기심', key: 'curiosity', color: '#7C6CF0' },
+  ];
+  $sBars.innerHTML = '';
+  barData.forEach(b => {
+    const v = scores[b.key];
+    const row = document.createElement('div');
+    row.className = 'sb-row';
+    row.innerHTML = `<span class="sb-name">${b.name}</span><div class="sb-track"><div class="sb-fill" style="width:0%;background:${b.color}"></div></div><span class="sb-val" style="color:${b.color}">${v}</span>`;
+    $sBars.appendChild(row);
+    // Animate bar fill
+    requestAnimationFrame(() => {
+      row.querySelector('.sb-fill').style.width = v + '%';
+    });
+  });
+
+  // Tip pills with click popover
+  const tipIcons = { g: '✓', w: '⚠', b: '✕' };
+  $sTips.innerHTML = '';
+  tips.forEach(tip => {
+    const pill = document.createElement('span');
+    pill.className = 'stip ' + tip.t + (tip.d ? ' has-detail' : '');
+    pill.textContent = tipIcons[tip.t] + ' ' + tip.m;
+    if (tip.d) pill.dataset.detail = tip.d;
+    $sTips.appendChild(pill);
+  });
+
+  // Algo advice note
+  let algoHtml = '<strong>📌 올린 후에 이것만 하세요</strong> <span style="color:var(--text-muted)">(점수 미반영)</span><br>';
+  algoTips.forEach(a => {
+    algoHtml += `<div class="an-line"><span class="an-icon">⚡</span> ${a}</div>`;
+  });
+  $sAlgo.innerHTML = algoHtml;
+}
+
+// Score updates are wired into main $text.oninput handler above
+
+// ══════════════════════════════════════════════════
+// 11. TYPING INTRO
+// ══════════════════════════════════════════════════
+function typeIntro() {
+  const text = DEFAULT_TEXT;
+  $text.value = '';
+  let idx = 0;
+  const speed = 55;
+  function typeNext() {
+    if (idx >= text.length) return;
+    $text.value += text[idx];
+    idx++;
+    updateCharCount();
+    renderAll();
+    updateScore();
+    // Variable speed: pause longer on newlines and punctuation
+    let delay = speed;
+    const ch = text[idx - 1];
+    if (ch === '\n') delay = speed * 4;
+    else if (ch === '.' || ch === ',' || ch === '!' || ch === '?') delay = speed * 3;
+    else if (ch === ' ') delay = speed * 0.5;
+    setTimeout(typeNext, delay);
+  }
+  // Start after a brief pause
+  setTimeout(typeNext, 800);
+}
+
+// ══════════════════════════════════════════════════
+// 12. INIT
+// ══════════════════════════════════════════════════
+
+// Mobile: move settings panel above card section
+function handleMobileLayout() {
+  const settingsPanel = document.getElementById('settingsPanel');
+  const cardHeader = document.querySelector('.card-section-header');
+  if (!settingsPanel || !cardHeader) return;
+  if (window.innerWidth <= 700) {
+    // Move settings before card header (inside the right column)
+    cardHeader.parentNode.insertBefore(settingsPanel, cardHeader);
+  } else {
+    // Move settings back to left column (after content panel)
+    const leftCol = document.querySelector('.workspace > div:first-child');
+    leftCol.appendChild(settingsPanel);
+  }
+}
+handleMobileLayout();
+window.addEventListener('resize', handleMobileLayout);
+
+// Tip popover system
+const $popover = document.getElementById('tipPopover');
+const $popText = document.getElementById('popText');
+const $popClose = document.getElementById('popClose');
+
+function showPopover(target, text) {
+  $popText.innerHTML = text.replace(/\n(📊.+)/g, '<br><span style="opacity:0.6;font-size:11px">$1</span>').replace(/\n/g, '<br>');
+  $popover.classList.add('show');
+  // Position near the clicked pill
+  const rect = target.getBoundingClientRect();
+  const popW = 300;
+  // Try above first
+  let top = rect.top - 8;
+  let left = rect.left + rect.width / 2 - popW / 2;
+  // Clamp horizontal
+  left = Math.max(8, Math.min(left, window.innerWidth - popW - 8));
+  // Show popover temporarily to measure height
+  $popover.style.left = left + 'px';
+  $popover.style.top = '0px';
+  $popover.style.maxWidth = popW + 'px';
+  const popH = $popover.offsetHeight;
+  // If not enough space above, show below
+  if (rect.top - popH - 8 < 8) {
+    top = rect.bottom + 8;
+  } else {
+    top = rect.top - popH - 8;
+  }
+  // Clamp vertical
+  top = Math.max(8, Math.min(top, window.innerHeight - popH - 8));
+  $popover.style.top = top + 'px';
+}
+
+function hidePopover() {
+  $popover.classList.remove('show');
+}
+
+$popClose.onclick = hidePopover;
+
+document.addEventListener('click', (e) => {
+  const pill = e.target.closest('.stip.has-detail');
+  if (pill) {
+    e.stopPropagation();
+    if ($popover.classList.contains('show') && $popover._target === pill) {
+      hidePopover();
+      $popover._target = null;
+    } else {
+      showPopover(pill, pill.dataset.detail);
+      $popover._target = pill;
+    }
+    return;
+  }
+  if (!e.target.closest('.tip-popover')) {
+    hidePopover();
+    $popover._target = null;
+  }
+});
+
+initGrid();
+document.fonts.ready.then(() => {
+  typeIntro();
+});
+// Fallback if fonts take too long
+setTimeout(() => {
+  if (!$text.value) typeIntro();
+}, 2000);
+</script>
+</body>
+</html>
