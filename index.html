@@ -2030,22 +2030,28 @@ function typeIntro() {
   const text = DEFAULT_TEXT;
   $text.value = '';
   let idx = 0;
-  const speed = 28;
+  const isMobile = window.innerWidth <= 700;
+  const speed = isMobile ? 12 : 28;
+  const chunk = isMobile ? 3 : 1;
+  let renderFrame = 0;
   function typeNext() {
     if (idx >= text.length) return;
-    $text.value += text[idx];
-    idx++;
+    const end = Math.min(idx + chunk, text.length);
+    $text.value += text.slice(idx, end);
+    idx = end;
     updateCharCount();
-    renderAll();
-    updateScore();
+    if (!isMobile || ++renderFrame % 3 === 0 || idx >= text.length) {
+      renderAll();
+      updateScore();
+    }
     let delay = speed;
     const ch = text[idx - 1];
-    if (ch === '\n') delay = speed * 4;
-    else if (ch === '.' || ch === ',' || ch === '!' || ch === '?') delay = speed * 3;
-    else if (ch === ' ') delay = speed * 0.5;
+    if (ch === '\n') delay = speed * 3;
+    else if (ch === '.' || ch === ',' || ch === '!' || ch === '?') delay = speed * 2;
+    else if (ch === ' ') delay = speed * 0.3;
     setTimeout(typeNext, delay);
   }
-  setTimeout(typeNext, 800);
+  setTimeout(typeNext, 500);
 }
 
 function handleMobileLayout() {
